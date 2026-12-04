@@ -32,33 +32,44 @@
     </header>
 
     <div class="project-container">
-        <h1>Smart Solar Tracker</h1>
+       <h1>Building a Smart Solar Tracker for Maximum Energy Efficiency</h1>
+        <p style="color: #94a3b8; font-size: 0.95rem; margin-top: 0; margin-bottom: 20px;">Category: Mechanical Engineering &amp; IoT | Published: Sept 14, 2026</p>
+
         <div class="tags">
             <span class="tag">Mechanical Engineering</span>
+            <span class="tag">IoT</span>
             <span class="tag">Arduino</span>
-            <span class="tag">Sensors</span>
+            <span class="tag">FreeCAD</span>
             <span class="tag">Energy Efficiency</span>
         </div>
 
-      <!-- Project Image -->
-     <div style="width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid #334155; margin-bottom: 30px;">
-         <img src="solar-photo.jpg" alt="Smart Solar Tracker Prototype by Shubham Gaikwad" style="width: 100%; display: block;">
-     </div>
-
-        <div class="content-section">
-            <h2>Project Overview</h2>
-            <p>The Smart Solar Tracker is a mechanical and electronic integration project designed to automatically orient solar panels towards the sun. By constantly adjusting the panel's angle throughout the day, this system maximizes energy absorption compared to static solar panels.</p>
+        <!-- Project Image -->
+        <div style="width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid #334155; margin-bottom: 30px;">
+            <img src="solar-photo.jpg" alt="Smart Solar Tracker Prototype by Shubham Gaikwad" style="width: 100%; display: block;">
         </div>
 
         <div class="content-section">
-            <h2>How It Works (Kinematics & Control)</h2>
-            <p>Using Light Dependent Resistors (LDRs) positioned on the panel, the system detects the intensity of sunlight. An Arduino microcontroller processes this data and commands servo motors to rotate the mechanical axis, ensuring the panel is always perpendicular to the sun's rays.</p>
+            <h2>The Problem with Fixed Solar Systems</h2>
+            <p>Solar energy is one of the cleanest power sources available, yet most traditional solar panels remain locked in a single fixed angle. Because the sun's position changes continuously throughout the day and across seasons, stationary panels only capture maximum sunlight for a narrow window—losing a significant portion of potential energy output.</p>
+        </div>
+
+        <div class="content-section">
+            <h2>The Yantrigen Labs Solution</h2>
+            <p>To solve this real-world efficiency gap, our team at <strong>Yantrigen Labs</strong> designed and prototyped a <strong>Dual-Axis Smart Solar Tracker</strong>. By combining custom mechanical engineering with embedded IoT control, the system automatically tracks the sun's trajectory across both horizontal (azimuth) and vertical (elevation) axes to keep the panel aligned for optimal energy capture.</p>
+        </div>
+
+        <div class="content-section">
+            <h2>System Architecture &amp; Engineering</h2>
             <ul>
-                <li><strong>Sensors:</strong> 4 LDRs for multi-directional light sensing.</li>
-                <li><strong>Microcontroller:</strong> Arduino UNO for logic processing.</li>
-                <li><strong>Actuators:</strong> High-torque servo motors for precise angular movement.</li>
-                <li><strong>Structure:</strong> Custom-designed mechanical frame for stability.</li>
+                <li><strong>Mechanical Design &amp; CAD:</strong> Every structural bracket, joint, and mounting assembly was parametrically designed in FreeCAD to ensure smooth two-axis motion, balanced weight distribution, and minimal mechanical backlash.</li>
+                <li><strong>Sensing &amp; Actuation:</strong> Four Light Dependent Resistors (LDRs) positioned around the panel continuously compare ambient light levels. An Arduino microcontroller processes these readings in real time and drives servo motors to eliminate light imbalances across the sensors.</li>
+                <li><strong>Smart App &amp; Hybrid Control:</strong> Beyond full autonomy, the system integrates a Bluetooth module paired with our custom Smart_Solar_Tracker Android application. Users can seamlessly switch between Auto Mode (hands-free sun tracking) and Manual Mode (direct remote positioning for calibration, storm safety, or live demonstrations).</li>
             </ul>
+        </div>
+
+        <div class="content-section">
+            <h2>Real-World Impact &amp; What's Next</h2>
+            <p>This project demonstrates how accessible hardware-software integration can noticeably boost renewable energy efficiency without complex industrial infrastructure. Moving forward, we plan to integrate real-time voltage/current telemetry logging and weather-responsive auto-stowing to make the system field-ready for scalable off-grid deployments.</p>
         </div>
     </div>
 
