@@ -1588,7 +1588,8 @@ drawPts();
 /* ══════════════════════════════
    THREE.JS 3D VIEWER
 ══════════════════════════════ */
-let scene, camera, renderer, gearGroup, isDragging=false, prevMouse={x:0,y:0}, rotX=0.65, rotY=-0.22, currentModel='gears';
+let scene, camera, renderer, gearGroup, armParts=null, armClock=0;
+let isDragging=false, prevMouse={x:0,y:0}, rotX=0.65, rotY=-0.22, currentModel='gears';
 const wrap = document.getElementById('threejs-canvas-wrap');
 
 function initThree(){
@@ -1607,13 +1608,13 @@ function initThree(){
   renderer.setClearColor(0x000000, 0);
   wrap.prepend(renderer.domElement);
 
-  // Balanced studio PBR lighting (keeps metallic parts bright without envMap)
-  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.3));
-  const key = new THREE.DirectionalLight(0xffffff, 1.4);
+  // Balanced studio PBR lighting
+  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.5);
   key.position.set(5, 8, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x38bdf8, 1.2);
+  const rim = new THREE.DirectionalLight(0x38bdf8, 1.35);
   rim.position.set(-5, 3, -4); scene.add(rim);
-  const pt = new THREE.PointLight(0x818cf8, 1.2, 18);
+  const pt = new THREE.PointLight(0x818cf8, 1.25, 18);
   pt.position.set(0, -3, 5); scene.add(pt);
 
   buildModel('gears');
@@ -1654,6 +1655,12 @@ function makeMetalMat(hex, metal=0.52, rough=0.3){
   return new THREE.MeshStandardMaterial({color:hex, metalness:metal, roughness:rough});
 }
 
+function makeGlowMat(hex=0x00d2ff, intensity=1.25){
+  return new THREE.MeshStandardMaterial({
+    color:hex, emissive:hex, emissiveIntensity:intensity, metalness:0.2, roughness:0.2
+  });
+}
+
 function createGear(radius, thickness, teeth, mat, innerR=0.18){
   const g = new THREE.Group();
   const disk = new THREE.Mesh(new THREE.CylinderGeometry(radius-0.08, radius-0.08, thickness, 44), mat);
@@ -1672,7 +1679,10 @@ function createGear(radius, thickness, teeth, mat, innerR=0.18){
   return g;
 }
 
-function clearScene(){ if(gearGroup){ scene.remove(gearGroup); gearGroup=null; } }
+function clearScene(){
+  if(gearGroup){ scene.remove(gearGroup); gearGroup=null; }
+  armParts = null;
+}
 
 function buildModel(type){
   clearScene();
@@ -1680,7 +1690,6 @@ function buildModel(type){
   currentModel = type;
 
   if(type==='gears'){
-    // All 3 gears coplanar on Y=0 and properly meshed
     const g1 = createGear(1.0, 0.28, 18, makeMetalMat(0x38bdf8, 0.48, 0.28), 0.22);
     g1.position.set(-0.95, 0, -0.15);
     const g2 = createGear(0.68, 0.28, 12, makeMetalMat(0x94a3b8, 0.55, 0.26), 0.16);
@@ -1695,29 +1704,171 @@ function buildModel(type){
     document.getElementById('modelTypeLabel').textContent='Spur Gear System';
   }
   else if(type==='arm'){
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 0.28, 36), makeMetalMat(0x475569, 0.55, 0.3));
-    base.position.y = -1.55;
-    const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.3, 0.22), makeMetalMat(0x38bdf8, 0.48, 0.28));
-    s1.position.y = -0.82;
-    const j1 = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 24), makeMetalMat(0xcbd5e1, 0.6, 0.2));
-    j1.position.y = -0.14;
-    const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.15, 0.18), makeMetalMat(0x6366f1, 0.48, 0.3));
-    s2.position.set(0.4, 0.34, 0); s2.rotation.z = -0.6;
-    const j2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), makeMetalMat(0xcbd5e1, 0.6, 0.2));
-    j2.position.set(0.75, 0.78, 0);
-    const s3 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.75, 0.13), makeMetalMat(0x38bdf8, 0.48, 0.28));
-    s3.position.set(1.04, 1.04, 0); s3.rotation.z = -0.45;
-    const gr1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.06), makeMetalMat(0xe2e8f0, 0.6, 0.2));
-    gr1.position.set(1.24, 1.36, -0.1);
-    const gr2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.06), makeMetalMat(0xe2e8f0, 0.6, 0.2));
-    gr2.position.set(1.24, 1.36, 0.1);
-    gearGroup.add(base, s1, j1, s2, j2, s3, gr1, gr2);
-    gearGroup.position.set(-0.35, 0.15, 0);
-    rotX = 0.16; rotY = -0.32;
+    const darkMat   = makeMetalMat(0x1e293b, 0.62, 0.34);
+    const slateMat  = makeMetalMat(0x334155, 0.58, 0.30);
+    const steelMat  = makeMetalMat(0xcbd5e1, 0.65, 0.22);
+    const cyanMat   = makeMetalMat(0x0ea5e9, 0.52, 0.26);
+    const indigoMat = makeMetalMat(0x6366f1, 0.52, 0.28);
+    const rubberMat = makeMetalMat(0x0f172a, 0.15, 0.85);
+    const ledMat    = makeGlowMat(0x00d2ff, 1.3);
+
+    // Subtle CAD floor grid
+    const grid = new THREE.GridHelper(3.4, 12, 0x38bdf8, 0x1e293b);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.24;
+    gearGroup.add(grid);
+
+    // Heavy stepped mounting flange with 8 hex bolts
+    const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.98, 0.14, 36), darkMat);
+    flange.position.y = 0.07;
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.022, 12, 48), ledMat);
+    baseRing.rotation.x = Math.PI/2;
+    baseRing.position.y = 0.145;
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.72, 0.24, 36), slateMat);
+    pedestal.position.y = 0.26;
+    gearGroup.add(flange, baseRing, pedestal);
+
+    for(let i=0;i<8;i++){
+      const a = (i/8)*Math.PI*2;
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 6), steelMat);
+      bolt.position.set(Math.cos(a)*0.82, 0.16, Math.sin(a)*0.82);
+      gearGroup.add(bolt);
+    }
+
+    // Joint 1: Base Turret (rotates around Y)
+    const baseJoint = new THREE.Group();
+    baseJoint.position.y = 0.38;
+    const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.57, 0.14, 36), darkMat);
+    turret.position.y = 0.07;
+    const turretRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.017, 10, 48), ledMat);
+    turretRing.rotation.x = Math.PI/2;
+    turretRing.position.y = 0.14;
+    const yokeCore = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.20, 0.44), slateMat);
+    yokeCore.position.y = 0.20;
+    const yokeL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.08), slateMat);
+    yokeL.position.set(0, 0.36, -0.26);
+    const yokeR = yokeL.clone();
+    yokeR.position.z = 0.26;
+    const rearServo = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.36), darkMat);
+    rearServo.position.set(-0.26, 0.32, 0);
+    const shDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.62, 28), steelMat);
+    shDrum.rotation.x = Math.PI/2;
+    shDrum.position.set(0, 0.50, 0);
+    const shLedL = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 10, 32), ledMat);
+    shLedL.position.set(0, 0.50, -0.315);
+    const shLedR = shLedL.clone();
+    shLedR.position.z = 0.315;
+    baseJoint.add(turret, turretRing, yokeCore, yokeL, yokeR, rearServo, shDrum, shLedL, shLedR);
+    gearGroup.add(baseJoint);
+
+    // Joint 2: Shoulder Pivot (rotates around Z)
+    const shoulder = new THREE.Group();
+    shoulder.position.set(0, 0.50, 0);
+    const armCore = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.15, 0.24), darkMat);
+    armCore.position.y = 0.575;
+    const railL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.02, 0.05), cyanMat);
+    railL.position.set(0, 0.575, -0.145);
+    const railR = railL.clone();
+    railR.position.z = 0.145;
+    const armCap = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.36, 24), slateMat);
+    armCap.rotation.x = Math.PI/2;
+    shoulder.add(armCore, railL, railR, armCap);
+    for(const py of [0.28, 0.575, 0.87]){
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.36, 12), steelMat);
+      pin.rotation.x = Math.PI/2;
+      pin.position.y = py;
+      shoulder.add(pin);
+    }
+    baseJoint.add(shoulder);
+
+    // Joint 3: Elbow Pivot (rotates around Z)
+    const elbow = new THREE.Group();
+    elbow.position.set(0, 1.15, 0);
+    const elDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.44, 28), slateMat);
+    elDrum.rotation.x = Math.PI/2;
+    const elCapL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.48, 24), steelMat);
+    elCapL.rotation.x = Math.PI/2;
+    const elLedL = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.015, 10, 28), ledMat);
+    elLedL.position.z = -0.245;
+    const elLedR = elLedL.clone();
+    elLedR.position.z = 0.245;
+    const elServo = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.28), darkMat);
+    elServo.position.set(-0.14, 0.08, 0);
+    const foreCore = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.94, 0.16), darkMat);
+    foreCore.position.y = 0.47;
+    const fRailL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.94, 0.05), indigoMat);
+    fRailL.position.set(0, 0.47, -0.105);
+    const fRailR = fRailL.clone();
+    fRailR.position.z = 0.105;
+    const accentBar = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.68, 0.18), ledMat);
+    accentBar.position.set(0.09, 0.48, 0);
+    elbow.add(elDrum, elCapL, elLedL, elLedR, elServo, foreCore, fRailL, fRailR, accentBar);
+    shoulder.add(elbow);
+
+    // Joint 4: Wrist Pitch (rotates around Z)
+    const wrist = new THREE.Group();
+    wrist.position.set(0, 0.96, 0);
+    const wrDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.30, 24), steelMat);
+    wrDrum.rotation.x = Math.PI/2;
+    const wrLedL = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.013, 10, 24), ledMat);
+    wrLedL.position.z = -0.155;
+    const wrLedR = wrLedL.clone();
+    wrLedR.position.z = 0.155;
+    const wrNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.22, 20), slateMat);
+    wrNeck.position.y = 0.16;
+    wrist.add(wrDrum, wrLedL, wrLedR, wrNeck);
+    elbow.add(wrist);
+
+    // Joint 5: Wrist Roll (rotates around Y)
+    const roll = new THREE.Group();
+    roll.position.set(0, 0.27, 0);
+    const flangeTip = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 24), darkMat);
+    flangeTip.position.y = 0.04;
+    const tipLed = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.014, 10, 24), ledMat);
+    tipLed.rotation.x = Math.PI/2;
+    tipLed.position.y = 0.08;
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.42), slateMat);
+    palm.position.y = 0.14;
+    roll.add(flangeTip, tipLed, palm);
+    wrist.add(roll);
+
+    // Joint 6: Articulated 2-Jaw Parallel Gripper
+    const jawL = new THREE.Group();
+    jawL.position.set(0, 0.20, -0.13);
+    const jl1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.05), steelMat);
+    jl1.position.y = 0.12;
+    const jl2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.045), cyanMat);
+    jl2.position.set(0, 0.30, 0.025);
+    jl2.rotation.x = 0.28;
+    const jlPad = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.15, 0.02), rubberMat);
+    jlPad.position.set(0, 0.29, 0.055);
+    jlPad.rotation.x = 0.28;
+    jawL.add(jl1, jl2, jlPad);
+
+    const jawR = new THREE.Group();
+    jawR.position.set(0, 0.20, 0.13);
+    const jr1 = jl1.clone();
+    const jr2 = jl2.clone();
+    jr2.position.z = -0.025;
+    jr2.rotation.x = -0.28;
+    const jrPad = jlPad.clone();
+    jrPad.position.z = -0.055;
+    jrPad.rotation.x = -0.28;
+    jawR.add(jr1, jr2, jrPad);
+    roll.add(jawL, jawR);
+
+    // Set initial pose & frame cleanly inside viewer
+    shoulder.rotation.z = 0.42;
+    elbow.rotation.z    = -1.15;
+    wrist.rotation.z    = -0.78;
+    gearGroup.scale.set(0.95, 0.95, 0.95);
+    gearGroup.position.set(0, -1.12, 0);
+    rotX = 0.18; rotY = -0.45;
+    armParts = { base: baseJoint, shoulder, elbow, wrist, roll, jawL, jawR };
+    armClock = 0;
     document.getElementById('modelTypeLabel').textContent='6-DOF Robot Arm';
   }
   else if(type==='ring'){
-    // Horizontal ring gear enclosing sun + 3 planets
     const outer = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.14, 20, 64), makeMetalMat(0x475569, 0.55, 0.28));
     outer.rotation.x = Math.PI/2;
     const sun = createGear(0.38, 0.28, 10, makeMetalMat(0x38bdf8, 0.48, 0.26), 0.1);
@@ -1742,15 +1893,15 @@ function setModel(type, btn){
 }
 
 function resetCamera(){
-  rotX = currentModel==='arm' ? 0.16 : 0.65;
-  rotY = -0.22;
+  rotX = currentModel==='arm' ? 0.18 : 0.65;
+  rotY = currentModel==='arm' ? -0.45 : -0.22;
   if(camera) camera.position.set(0, 0.25, 5.8);
 }
 
 function animate3D(){
   requestAnimationFrame(animate3D);
   if(gearGroup){
-    if(!isDragging) rotY += 0.0045;
+    if(!isDragging) rotY += currentModel==='arm' ? 0.0028 : 0.0045;
     gearGroup.rotation.x = rotX;
     gearGroup.rotation.y = rotY;
     if(currentModel==='gears' && gearGroup.children.length>=3){
@@ -1758,7 +1909,18 @@ function animate3D(){
       gearGroup.children[1].rotation.y -= 0.015;
       gearGroup.children[2].rotation.y += 0.0225;
     }
-    if(currentModel==='ring' && gearGroup.children.length>=5){
+    else if(currentModel==='arm' && armParts){
+      armClock += 0.018;
+      armParts.base.rotation.y     = Math.sin(armClock*0.45)*0.55;
+      armParts.shoulder.rotation.z = 0.42 + Math.sin(armClock*0.9)*0.20;
+      armParts.elbow.rotation.z    = -1.15 - Math.sin(armClock*0.9 + 0.6)*0.28;
+      armParts.wrist.rotation.z    = -0.78 + Math.sin(armClock*1.1)*0.25;
+      armParts.roll.rotation.y     = Math.sin(armClock*0.7)*0.75;
+      const openDist = 0.115 + Math.sin(armClock*1.6)*0.038;
+      armParts.jawL.position.z = -openDist;
+      armParts.jawR.position.z =  openDist;
+    }
+    else if(currentModel==='ring' && gearGroup.children.length>=5){
       gearGroup.children[1].rotation.y += 0.02;
       [2,3,4].forEach(i=>{ if(gearGroup.children[i]) gearGroup.children[i].rotation.y -= 0.025; });
     }
@@ -1767,7 +1929,6 @@ function animate3D(){
 }
 
 document.addEventListener('DOMContentLoaded', initThree);
-
 /* ══════════════════════════════
    SCROLL REVEAL
 ══════════════════════════════ */
