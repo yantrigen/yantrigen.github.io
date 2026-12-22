@@ -203,11 +203,10 @@
     transition: border-color 0.3s, background 0.3s, var(--transition);
   }
   .theme-toggle:hover { border-color: var(--cyan); background: rgba(0,210,255,0.08); }
-  .theme-toggle .icon-sun  { display: none; }
-  .theme-toggle .icon-moon { display: inline; }
-  [data-theme="light"] .theme-toggle .icon-sun  { display: inline; }
-  [data-theme="light"] .theme-toggle .icon-moon { display: none; }
-
+  .theme-toggle .icon-sun  { display: inline; }
+  .theme-toggle .icon-moon { display: none; }
+  [data-theme="light"] .theme-toggle .icon-sun  { display: none; }
+  [data-theme="light"] .theme-toggle .icon-moon { display: inline; }
   .hamburger { display:none; flex-direction:column; gap:5px; cursor:none; }
   .hamburger span { width:22px; height:2px; background:var(--cyan); border-radius:2px; }
 
@@ -263,7 +262,7 @@
   /* Typing */
   .typing-wrap { margin-top:2.2rem; animation:fadeUp 0.8s 0.6s ease both; }
   .typing-label { font-size:0.72rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:0.45rem; }
-  #typingEl { font-family:'Orbitron',monospace; font-size:1rem; color:var(--cyan); border-right:2px solid var(--cyan); white-space:nowrap; overflow:hidden; width:fit-content; margin:0 auto; animation:cursorBlink 0.8s step-end infinite; }
+ #typingEl { font-family:'Orbitron',monospace; font-size:1rem; color:var(--cyan); border-right:2px solid var(--cyan); white-space:nowrap; overflow:hidden; width:fit-content; margin:0 auto; animation:cursorBlink 0.8s step-end infinite; }
 
   /* ══════════════════════════════════════════════
      STATS BAR
@@ -931,7 +930,7 @@
     <li><a href="#viewer-section">3D Model</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#gallery">Media</a></li>
-    <li><a href="#team">Founders</a></li>
+   <li><a href="#team">Team</a></li>
     <li><a href="#contact" class="nav-cta">Contact</a></li>
   </ul>
   <div style="display:flex;align-items:center;gap:0.9rem;">
@@ -950,19 +949,19 @@
 ════════════════════════════════════════ -->
 <div class="hero">
   <div class="hero-inner">
-    <div class="hero-badge"><div class="dot"></div> AI &amp; Robotics Club · Est. 2026 </div>
+    <div class="hero-badge"><div class="dot"></div> AI &amp; Robotics Lab · Est. 2026</div>
     <h1 class="hero-title">
       <span class="l1">Building the Future</span>
       <span class="l2">of Machines</span>
     </h1>
-    <p class="hero-sub">Official AI &amp; Robotics Club founded by <strong>Shubham gaikwad </strong> — Mechanical Engineering innovators blending core mechanical concepts with advanced artificial intelligence.</p>
+    <p class="hero-sub">A Robotics, CAD &amp; AI engineering company founded by <strong>Shubham Gaikwad</strong> — blending Mechanical Engineering design with intelligent automation to build real-world machines.</p>
     <div class="hero-btns">
-      <a href="#projects"       class="btn-primary">Explore Projects</a>
-      <a href="#viewer-section" class="btn-outline">View 3D Model 🦾</a>
+      <a href="#projects" class="btn-primary">Explore Projects</a>
+      <a href="#viewer-section" class="btn-outline">View 3D Model →</a>
     </div>
     <div class="typing-wrap">
       <div class="typing-label">Currently Building</div>
-      <div id="typingEl">MechScribe — The Student Engineer's App</div>
+      <div id="typingEl">AI Support Chatbot for Small Businesses</div>
     </div>
   </div>
 </div>
