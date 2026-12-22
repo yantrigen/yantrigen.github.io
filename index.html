@@ -369,10 +369,11 @@
   /* ══════════════════════════════════════════════
      PROJECTS
   ══════════════════════════════════════════════ */
-  .projects-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:1.6rem; max-width:1100px; margin:0 auto; }
+ .projects-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:1.6rem; max-width:1100px; margin:0 auto; }
   .project-card {
     background:var(--card-bg); border:1px solid var(--border); border-radius:18px;
-    padding:1.8rem; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    padding:1.5rem; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    display:flex; flex-direction:column;
     transition:transform 0.35s, border-color 0.35s, box-shadow 0.35s, var(--transition);
     position:relative; overflow:hidden;
   }
@@ -382,15 +383,34 @@
   .project-card.c3::before { background:linear-gradient(90deg,transparent,var(--purple),transparent); }
   .project-card:hover { transform:translateY(-8px); border-color:rgba(0,210,255,0.35); box-shadow:0 18px 45px rgba(0,210,255,0.1); }
   .project-card:hover::before { opacity:1; }
-  .proj-icon { width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:1.1rem; }
-  .project-card h3 { font-family:'Orbitron',monospace; font-size:1rem; color:var(--white); margin-bottom:0.35rem; transition:var(--transition); }
-  .proj-status { display:inline-block; padding:0.18rem 0.65rem; border-radius:50px; font-size:0.7rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-bottom:0.8rem; }
-  .s-active  { background:rgba(0,210,255,0.1);  color:var(--cyan);   border:1px solid rgba(0,210,255,0.28); }
-  .s-dev     { background:rgba(0,128,255,0.1);  color:var(--cyan2);  border:1px solid rgba(0,128,255,0.28); }
+  .proj-thumb {
+    width:100%; height:170px; object-fit:cover; border-radius:12px;
+    margin-bottom:1.15rem; border:1px solid var(--border); display:block;
+    background:rgba(15,23,42,0.6); transition:transform 0.35s ease;
+  }
+  .project-card:hover .proj-thumb { transform:scale(1.03); }
+  .project-card h3 { font-family:'Orbitron',monospace; font-size:1rem; color:var(--white); margin-bottom:0.5rem; transition:var(--transition); }
+  .proj-status {
+    display:inline-flex; align-items:center; gap:0.4rem; width:fit-content;
+    padding:0.2rem 0.7rem; border-radius:50px; font-size:0.68rem; font-weight:600;
+    letter-spacing:1px; text-transform:uppercase; margin-bottom:0.85rem;
+  }
+  .proj-status::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .s-active  { background:rgba(0,210,255,0.1); color:var(--cyan); border:1px solid rgba(0,210,255,0.28); }
+  .s-dev     { background:rgba(0,128,255,0.1); color:var(--cyan2); border:1px solid rgba(0,128,255,0.28); }
+  .s-design  { background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.3); }
   .s-concept { background:rgba(123,47,247,0.1); color:var(--purple); border:1px solid rgba(123,47,247,0.28); }
-  .project-card p { font-size:0.88rem; color:var(--muted); line-height:1.7; margin-bottom:1rem; }
-  .proj-tags { display:flex; flex-wrap:wrap; gap:0.45rem; }
+  .project-card p { font-size:0.88rem; color:var(--muted); line-height:1.7; margin-bottom:1.1rem; }
+  .proj-tags { display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1.25rem; }
   .proj-tag { padding:0.22rem 0.65rem; background:rgba(0,210,255,0.06); border:1px solid rgba(0,210,255,0.15); border-radius:50px; font-size:0.7rem; color:var(--cyan); }
+  .read-more-link {
+    margin-top:auto; display:inline-flex; align-items:center; gap:0.35rem; width:fit-content;
+    color:var(--cyan); text-decoration:none; font-size:0.88rem; font-weight:600;
+    transition:gap 0.25s ease, opacity 0.25s ease;
+  }
+  .read-more-link:hover { gap:0.6rem; opacity:0.9; }
+  .projects-cta { text-align:center; margin-top:3rem; }
+  .projects-cta p { color:var(--muted); font-size:0.88rem; margin-top:0.9rem; }
 
   /* ══════════════════════════════════════════════
      VIDEO / MEDIA GALLERY
@@ -1064,89 +1084,106 @@
 ════════════════════════════════════════ -->
 <section id="projects" class="section">
   <div class="section-head reveal">
-    <span class="section-tag">⚡ What We're Building</span>
+    <span class="section-tag">What We Build</span>
     <h2 class="section-title">Featured Projects</h2>
-    <p class="section-desc">From student utility apps to intelligent AI chatbots — every project solves a real problem.</p>
+    <p class="section-desc">From autonomous robotics and 3D CAD systems to AI-powered tools — engineered to solve real-world problems.</p>
   </div>
-  <div class="projects-grid" id="projectsGrid" style="max-width:1100px;margin:0 auto;">
-    <!-- Project 3: Smart Solar Tracker -->
-            <div class="project-card c3 reveal" data-pid="default-3">
-                <button class="card-del-btn" onclick="deleteProject('default-3',this)" title="Delete">🗑</button>
-                <div class="proj-icon" style="background:rgba(255,165,0,0.1)">☀️</div>
-                <h3>Smart Solar Tracker</h3>
-                <span class="proj-status s-active">🟢 Active</span>
-                <p>A mechanical and electronic integration project designed to automatically orient solar panels towards the sun to maximize <strong style="color:var(--white)">energy efficiency</strong>.</p>
-                <div class="proj-tags">
-                    <span class="proj-tag">Arduino</span>
-                    <span class="proj-tag">Sensors</span>
-                    <span class="proj-tag">Mechanics</span>
-                </div>
-                <a href="#" class="read-more-link" style="color: var(--primary-color, #38bdf8); text-decoration: none; font-size: 0.9em; margin-top: 15px; display: inline-block;">Read More →</a>
-            </div>
 
-            <!-- Project 4: Self-Balancing Robot -->
-            <div class="project-card c4 reveal" data-pid="default-4">
-                <button class="card-del-btn" onclick="deleteProject('default-4',this)" title="Delete">🗑</button>
-                <div class="proj-icon" style="background:rgba(50,205,50,0.1)">🤖</div>
-                <h3>Self-Balancing Robot</h3>
-                <span class="proj-status s-dev">🔵 In Development</span>
-                <p>An advanced robotics project utilizing sensors and control algorithms to maintain <strong style="color:var(--white)">equilibrium and stability</strong> on two wheels.</p>
-                <div class="proj-tags">
-                    <span class="proj-tag">Robotics</span>
-                    <span class="proj-tag">Control Systems</span>
-                    <span class="proj-tag">IoT</span>
-                </div>
-                <a href="#" class="read-more-link" style="color: var(--primary-color, #38bdf8); text-decoration: none; font-size: 0.9em; margin-top: 15px; display: inline-block;">Read More →</a>
-            </div>
-
-            <!-- Project 5: Robotics & Drone Systems -->
-            <div class="project-card c5 reveal" data-pid="default-5">
-                <button class="card-del-btn" onclick="deleteProject('default-5',this)" title="Delete">🗑</button>
-                <div class="proj-icon" style="background:rgba(255,99,71,0.1)">🚁</div>
-                <h3>Robotics and Drone Systems</h3>
-                <span class="proj-status s-planning">🟠 Planning</span>
-                <p>A comprehensive showcase of unmanned aerial vehicles and automated robotic designs for <strong style="color:var(--white)">modern applications</strong>.</p>
-                <div class="proj-tags">
-                    <span class="proj-tag">UAV</span>
-                    <span class="proj-tag">Automation</span>
-                    <span class="proj-tag">Design</span>
-                </div>
-                <a href="#" class="read-more-link" style="color: var(--primary-color, #38bdf8); text-decoration: none; font-size: 0.9em; margin-top: 15px; display: inline-block;">Read More →</a>
-            </div>
+  <div class="projects-grid" id="projectsGrid">
+    <!-- Project 1: Smart Solar Tracker -->
     <div class="project-card c1 reveal" data-pid="default-1">
-      <button class="card-del-btn" onclick="deleteProject('default-1',this)" title="Delete">🗑</button>
-      <div class="proj-icon" style="background:rgba(0,210,255,0.1)">📱</div>
-      <h3>MechScribe</h3>
-      <span class="proj-status s-active">🟢 Active</span>
-      <p>A comprehensive <strong style="color:var(--white)">mobile application</strong> designed to centralize university syllabi and provide essential utilities for Mechanical Engineering students.</p>
-      <div class="proj-tags"><span class="proj-tag">Flutter</span><span class="proj-tag">Firebase</span><span class="proj-tag">EdTech</span><span class="proj-tag">Mech Engg</span></div>
+      <img src="solar-photo.jpg" alt="Dual-Axis Smart Solar Tracker" class="proj-thumb" loading="lazy" onerror="this.style.display='none'">
+      <h3>Smart Solar Tracker</h3>
+      <span class="proj-status s-active">Active</span>
+      <p>A dual-axis mechanical and embedded system that tracks sunlight in real time using LDR sensors and Arduino control to maximize <strong style="color:var(--white)">solar energy efficiency</strong>.</p>
+      <div class="proj-tags">
+        <span class="proj-tag">Arduino</span>
+        <span class="proj-tag">FreeCAD</span>
+        <span class="proj-tag">LDR Sensors</span>
+        <span class="proj-tag">IoT</span>
+      </div>
+      <a href="solar-tracker.html" class="read-more-link">Read More →</a>
     </div>
+
+    <!-- Project 2: Self-Balancing Robot -->
     <div class="project-card c2 reveal" data-pid="default-2">
-      <button class="card-del-btn" onclick="deleteProject('default-2',this)" title="Delete">🗑</button>
-      <div class="proj-icon" style="background:rgba(0,128,255,0.1)">🤖</div>
-      <h3>AI Support Chatbot</h3>
-      <span class="proj-status s-dev">🔵 In Development</span>
-      <p>An <strong style="color:var(--white)">intelligent automated chatbot</strong> built to help small businesses manage client interactions efficiently with 24/7 smart responses.</p>
-      <div class="proj-tags"><span class="proj-tag">NLP</span><span class="proj-tag">Python</span><span class="proj-tag">AI/ML</span><span class="proj-tag">Chatbot</span></div>
+      <img src="robot-photo.jpg" alt="Self-Balancing Robot" class="proj-thumb" loading="lazy" onerror="this.style.display='none'">
+      <h3>Self-Balancing Robot</h3>
+      <span class="proj-status s-dev">In Development</span>
+      <p>A two-wheeled robotics platform combining inertial sensors and closed-loop control algorithms to maintain <strong style="color:var(--white)">dynamic equilibrium and stability</strong>.</p>
+      <div class="proj-tags">
+        <span class="proj-tag">Robotics</span>
+        <span class="proj-tag">Control Systems</span>
+        <span class="proj-tag">Embedded C</span>
+        <span class="proj-tag">IoT</span>
+      </div>
+      <a href="balancing-robot.html" class="read-more-link">Read More →</a>
     </div>
+
+    <!-- Project 3: Robotics and Drone Systems -->
     <div class="project-card c3 reveal" data-pid="default-3">
-      <button class="card-del-btn" onclick="deleteProject('default-3',this)" title="Delete">🗑</button>
-      <div class="proj-icon" style="background:rgba(123,47,247,0.1)">🦾</div>
+      <img src="drone-photo.jpg" alt="Robotics and Drone Systems" class="proj-thumb" loading="lazy" onerror="this.style.display='none'">
+      <h3>Robotics and Drone Systems</h3>
+      <span class="proj-status s-design">In Design</span>
+      <p>Custom UAV airframes and rescue drone CAD assemblies engineered for stability, payload integration, and <strong style="color:var(--white)">automated aerial missions</strong>.</p>
+      <div class="proj-tags">
+        <span class="proj-tag">FreeCAD</span>
+        <span class="proj-tag">UAV</span>
+        <span class="proj-tag">Drone Design</span>
+        <span class="proj-tag">Automation</span>
+      </div>
+      <a href="drone-systems.html" class="read-more-link">Read More →</a>
+    </div>
+
+    <!-- Project 4: MechScribe -->
+    <div class="project-card c1 reveal" data-pid="default-4">
+      <img src="mechscribe-photo.jpg" alt="MechScribe Mobile App" class="proj-thumb" loading="lazy" onerror="this.style.display='none'">
+      <h3>MechScribe</h3>
+      <span class="proj-status s-active">Active</span>
+      <p>A dedicated <strong style="color:var(--white)">mobile utility app</strong> that centralizes Mechanical Engineering syllabi, quick references, and structured technical workflows in one interface.</p>
+      <div class="proj-tags">
+        <span class="proj-tag">Flutter</span>
+        <span class="proj-tag">Firebase</span>
+        <span class="proj-tag">Mobile App</span>
+        <span class="proj-tag">Mech Engg</span>
+      </div>
+      <a href="mechscribe.html" class="read-more-link">Read More →</a>
+    </div>
+
+    <!-- Project 5: AI Support Chatbot -->
+    <div class="project-card c2 reveal" data-pid="default-5">
+      <img src="chatbot-photo.jpg" alt="AI Support Chatbot" class="proj-thumb" loading="lazy" onerror="this.style.display='none'">
+      <h3>AI Support Chatbot</h3>
+      <span class="proj-status s-dev">In Development</span>
+      <p>An <strong style="color:var(--white)">intelligent automated assistant</strong> built to help small businesses manage customer inquiries with fast, reliable 24/7 responses.</p>
+      <div class="proj-tags">
+        <span class="proj-tag">NLP</span>
+        <span class="proj-tag">Python</span>
+        <span class="proj-tag">AI/ML</span>
+        <span class="proj-tag">Automation</span>
+      </div>
+      <a href="ai-chatbot.html" class="read-more-link">Read More →</a>
+    </div>
+
+    <!-- Project 6: RoboArm Mk.I -->
+    <div class="project-card c3 reveal" data-pid="default-6">
+      <img src="roboarm-photo.jpg" alt="RoboArm Mk.I 6-DOF Robotic Arm" class="proj-thumb" loading="lazy" onerror="this.style.display='none'">
       <h3>RoboArm Mk.I</h3>
-      <span class="proj-status s-concept">🔮 Concept</span>
-      <p>A <strong style="color:var(--white)">3D-printed robotic arm</strong> controlled via AI computer vision — detecting and picking objects autonomously toward smart manufacturing.</p>
-      <div class="proj-tags"><span class="proj-tag">OpenCV</span><span class="proj-tag">Arduino</span><span class="proj-tag">3D Print</span><span class="proj-tag">Robotics</span></div>
+      <span class="proj-status s-active">Prototype Built</span>
+      <p>A 6-DOF <strong style="color:var(--white)">robotic pick-and-place arm</strong> powered by Arduino Uno, PCA9685 PWM control, and multi-servo actuation for automated handling tasks.</p>
+      <div class="proj-tags">
+        <span class="proj-tag">6-DOF</span>
+        <span class="proj-tag">Arduino</span>
+        <span class="proj-tag">PCA9685</span>
+        <span class="proj-tag">Robotics</span>
+      </div>
+      <a href="roboarm.html" class="read-more-link">Read More →</a>
     </div>
   </div>
 
-  <!-- ADD NEW PROJECT BUTTON -->
-  <div style="text-align:center;margin-top:2.8rem;" class="reveal">
-    <button class="btn-add-project" onclick="openProjectModal()">
-      <span class="add-plus-icon">＋</span>
-     Add New Project
-      <span class="upload-badge">Upload</span>
-    </button>
-    <p style="color:var(--muted);font-size:0.78rem;margin-top:0.7rem;">Form fill karo → card instantly grid mein add hoga! 🚀</p>
+  <div class="projects-cta reveal">
+    <a href="#contact" class="btn-primary">Request a Custom Project →</a>
+    <p>Need a CAD assembly, Arduino/ESP32 prototype, or AI automation tool? Get in touch with our team.</p>
   </div>
 </section>
 <div class="divider"></div>
