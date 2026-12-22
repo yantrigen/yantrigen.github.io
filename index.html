@@ -970,9 +970,9 @@
      STATS BAR
 ════════════════════════════════════════ -->
 <div class="stats-bar reveal">
-  <div class="stat-item"><div class="stat-num" data-target="6">0</div><div class="stat-label">Active Projects</div></div>
-  <div class="stat-item"><div class="stat-num" data-target="1">0</div><div class="stat-label">Core Founders</div></div>
-  <div class="stat-item"><div class="stat-num" data-target="3">0</div><div class="stat-label">Media Showcases</div></div>
+  <div class="stat-item"><div class="stat-num" data-target="6">0</div><div class="stat-label">Engineering Projects</div></div>
+  <div class="stat-item"><div class="stat-num" data-target="4">0</div><div class="stat-label">Core Engineers</div></div>
+  <div class="stat-item"><div class="stat-num" data-target="6">0</div><div class="stat-label">Video Demos</div></div>
   <div class="stat-item"><div class="stat-num" data-target="2026">0</div><div class="stat-label">Founded</div></div>
 </div>
 <div class="divider"></div>
@@ -982,32 +982,32 @@
 ════════════════════════════════════════ -->
 <section id="viewer-section">
   <div class="section-head reveal">
-    <span class="section-tag">🦾 Interactive 3D</span>
+    <span class="section-tag">Interactive 3D</span>
     <h2 class="section-title">Gear System Viewer</h2>
-    <p class="section-desc">Drag to rotate • Scroll to zoom • Click model controls below</p>
+    <p class="section-desc">Drag to rotate • Scroll to zoom • Switch mechanical models below</p>
   </div>
   <div class="viewer-wrap reveal">
     <div>
       <div id="threejs-canvas-wrap">
-        <div class="viewer-hint">🖱️ Drag · Scroll to Zoom</div>
+        <div class="viewer-hint">Drag to Rotate · Scroll to Zoom</div>
       </div>
       <div class="viewer-controls">
-        <button class="ctrl-btn active" onclick="setModel('gears',this)">⚙️ Gear System</button>
-        <button class="ctrl-btn" onclick="setModel('arm',this)">🦾 Robot Arm</button>
-        <button class="ctrl-btn" onclick="setModel('ring',this)">💍 Ring Gear</button>
-        <button class="ctrl-btn" onclick="resetCamera()">🔄 Reset</button>
+        <button class="ctrl-btn active" type="button" onclick="setModel('gears',this)">Gear System</button>
+        <button class="ctrl-btn" type="button" onclick="setModel('arm',this)">Robot Arm</button>
+        <button class="ctrl-btn" type="button" onclick="setModel('ring',this)">Planetary Gear</button>
+        <button class="ctrl-btn" type="button" onclick="resetCamera()">↺ Reset</button>
       </div>
     </div>
     <div class="viewer-info">
-      <span class="section-tag">🔩 Mechanical Design</span>
+      <span class="section-tag">Mechanical Design</span>
       <h2 class="section-title" style="text-align:left;">Precision Engineering<br>in 3D</h2>
-      <p>Explore interactive 3D mechanical models built with Three.js — the same geometry principles studied in Mechanical Engineering. Rotate, zoom, and inspect every detail.</p>
-      <p>Each model showcases real engineering concepts: gear ratios, kinematic chains, and rotational mechanics — the foundation of Robotics Design.</p>
+      <p>Explore interactive 3D assemblies built with Three.js — visualizing meshing gear trains, robotic joints, and rotational kinematics directly in your browser.</p>
+      <p>These core mechanical design principles power every CAD model and physical robotics prototype engineered at Yantrigen Labs.</p>
       <div class="model-specs">
         <div class="spec-item"><div class="spec-label">Renderer</div><div class="spec-val">Three.js r128</div></div>
         <div class="spec-item"><div class="spec-label">Interaction</div><div class="spec-val">Orbit Control</div></div>
         <div class="spec-item"><div class="spec-label">Lighting</div><div class="spec-val">PBR + Ambient</div></div>
-        <div class="spec-item"><div class="spec-label">Type</div><div class="spec-val" id="modelTypeLabel">Spur Gears</div></div>
+        <div class="spec-item"><div class="spec-label">Type</div><div class="spec-val" id="modelTypeLabel">Spur Gear System</div></div>
       </div>
     </div>
   </div>
@@ -1587,85 +1587,87 @@ drawPts();
 /* ══════════════════════════════
    THREE.JS 3D VIEWER
 ══════════════════════════════ */
-let scene, camera, renderer, gearGroup, isDragging=false, prevMouse={x:0,y:0}, rotX=0, rotY=0, currentModel='gears';
+let scene, camera, renderer, gearGroup, isDragging=false, prevMouse={x:0,y:0}, rotX=0.65, rotY=-0.22, currentModel='gears';
 const wrap = document.getElementById('threejs-canvas-wrap');
 
 function initThree(){
+  if (!window.THREE || !wrap) return;
+  const w = wrap.clientWidth || 480;
+  const h = wrap.clientHeight || 420;
+
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(50, wrap.clientWidth/wrap.clientHeight, 0.1, 1000);
-  camera.position.set(0,1.5,5.5);
+  camera = new THREE.PerspectiveCamera(44, w/h, 0.1, 1000);
+  camera.position.set(0, 0.25, 5.8);
+  camera.lookAt(0, 0, 0);
+
   renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
   renderer.setClearColor(0x000000, 0);
   wrap.prepend(renderer.domElement);
 
-  // Lighting
-  const amb = new THREE.AmbientLight(0x223344, 1.2);
-  scene.add(amb);
-  const dir = new THREE.DirectionalLight(0x00d2ff, 2.5);
-  dir.position.set(5,8,5); scene.add(dir);
-  const dir2 = new THREE.DirectionalLight(0x7b2ff7, 1.5);
-  dir2.position.set(-5,-4,3); scene.add(dir2);
-  const pt = new THREE.PointLight(0x00d2ff, 2, 18);
-  pt.position.set(0,3,4); scene.add(pt);
+  // Balanced studio PBR lighting (keeps metallic parts bright without envMap)
+  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.3));
+  const key = new THREE.DirectionalLight(0xffffff, 1.4);
+  key.position.set(5, 8, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x38bdf8, 1.2);
+  rim.position.set(-5, 3, -4); scene.add(rim);
+  const pt = new THREE.PointLight(0x818cf8, 1.2, 18);
+  pt.position.set(0, -3, 5); scene.add(pt);
 
   buildModel('gears');
 
-  // Orbit controls manual
-  wrap.addEventListener('mousedown',  e=>{ isDragging=true; prevMouse={x:e.clientX,y:e.clientY}; });
-  window.addEventListener('mouseup',  ()=>{ isDragging=false; });
+  wrap.addEventListener('mousedown', e=>{ isDragging=true; prevMouse={x:e.clientX,y:e.clientY}; });
+  window.addEventListener('mouseup', ()=>{ isDragging=false; });
   window.addEventListener('mousemove', e=>{
     if(!isDragging||!gearGroup) return;
-    const dx=e.clientX-prevMouse.x, dy=e.clientY-prevMouse.y;
-    rotY += dx*0.012; rotX += dy*0.012;
+    rotY += (e.clientX-prevMouse.x)*0.01;
+    rotX += (e.clientY-prevMouse.y)*0.01;
     prevMouse={x:e.clientX,y:e.clientY};
   });
-  wrap.addEventListener('wheel', e=>{ camera.position.z = Math.max(2.5,Math.min(12, camera.position.z+e.deltaY*.012)); });
+  wrap.addEventListener('wheel', e=>{
+    e.preventDefault();
+    camera.position.z = Math.max(3.0, Math.min(10.5, camera.position.z + e.deltaY*0.005));
+  }, {passive:false});
   wrap.addEventListener('touchstart', e=>{ isDragging=true; prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
-  wrap.addEventListener('touchmove',  e=>{
+  wrap.addEventListener('touchmove', e=>{
     if(!isDragging||!gearGroup) return;
-    const dx=e.touches[0].clientX-prevMouse.x, dy=e.touches[0].clientY-prevMouse.y;
-    rotY+=dx*.012; rotX+=dy*.012;
+    rotY += (e.touches[0].clientX-prevMouse.x)*0.01;
+    rotX += (e.touches[0].clientY-prevMouse.y)*0.01;
     prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
   },{passive:true});
   wrap.addEventListener('touchend', ()=>isDragging=false);
 
-  window.addEventListener('resize',()=>{
-    camera.aspect=wrap.clientWidth/wrap.clientHeight;
+  const onResize = ()=>{
+    if (!camera || !renderer || !wrap.clientWidth) return;
+    camera.aspect = wrap.clientWidth/wrap.clientHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(wrap.clientWidth,wrap.clientHeight);
-  });
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  };
+  window.addEventListener('resize', onResize);
+  window.addEventListener('load', onResize);
   animate3D();
 }
 
-function makeCyanMat(opacity=1){ return new THREE.MeshPhongMaterial({color:0x00d2ff,emissive:0x003344,shininess:120,transparent:opacity<1,opacity}); }
-function makePurpleMat(){ return new THREE.MeshPhongMaterial({color:0x7b2ff7,emissive:0x220044,shininess:100}); }
-function makeGoldMat()  { return new THREE.MeshPhongMaterial({color:0xffaa00,emissive:0x332200,shininess:180}); }
-function makeGrayMat()  { return new THREE.MeshPhongMaterial({color:0x334466,emissive:0x111122,shininess:80}); }
+function makeMetalMat(hex, metal=0.52, rough=0.3){
+  return new THREE.MeshStandardMaterial({color:hex, metalness:metal, roughness:rough});
+}
 
 function createGear(radius, thickness, teeth, mat, innerR=0.18){
   const g = new THREE.Group();
-  // Disk
-  const disk = new THREE.Mesh(new THREE.CylinderGeometry(radius-0.08,radius-0.08,thickness,40), mat);
+  const disk = new THREE.Mesh(new THREE.CylinderGeometry(radius-0.08, radius-0.08, thickness, 44), mat);
   g.add(disk);
-  // Teeth
+  const toothW = Math.min(0.16, (Math.PI*(radius-0.04))/(teeth*1.15));
   for(let i=0;i<teeth;i++){
     const a = (i/teeth)*Math.PI*2;
-    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.14,thickness+0.01,0.18), mat);
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.13, thickness, toothW), mat);
     tooth.position.set(Math.cos(a)*(radius-0.02), 0, Math.sin(a)*(radius-0.02));
     tooth.rotation.y = -a;
     g.add(tooth);
   }
-  // Center hole visual
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(innerR,innerR,thickness+0.02,20), makeGrayMat());
-  g.add(hub);
-  // Spokes
-  for(let i=0;i<4;i++){
-    const a=(i/4)*Math.PI*2;
-    const spoke=new THREE.Mesh(new THREE.BoxGeometry(0.06,thickness-0.05,radius*0.65), makeGrayMat());
-    spoke.rotation.y=a; g.add(spoke);
-  }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(innerR, innerR, thickness+0.05, 24), makeMetalMat(0x475569, 0.58, 0.32));
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, thickness+0.36, 16), makeMetalMat(0xcbd5e1, 0.6, 0.2));
+  g.add(hub, shaft);
   return g;
 }
 
@@ -1677,52 +1679,58 @@ function buildModel(type){
   currentModel = type;
 
   if(type==='gears'){
-    // Large drive gear
-    const g1 = createGear(1.1, 0.28, 18, makeCyanMat());
-    g1.position.set(-1.3,0,0); gearGroup.add(g1);
-    // Medium gear
-    const g2 = createGear(0.7, 0.28, 12, makePurpleMat());
-    g2.position.set(0.82,0,0); gearGroup.add(g2);
-    // Small gear
-    const g3 = createGear(0.45, 0.28, 8, makeGoldMat());
-    g3.position.set(1.78,0.64,0); gearGroup.add(g3);
-    // Axle
-    const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.8,12), makeGrayMat());
-    ax.rotation.z=Math.PI/2; ax.position.set(-0.2,0,0); gearGroup.add(ax);
+    // All 3 gears coplanar on Y=0 and properly meshed
+    const g1 = createGear(1.0, 0.28, 18, makeMetalMat(0x38bdf8, 0.48, 0.28), 0.22);
+    g1.position.set(-0.95, 0, -0.15);
+    const g2 = createGear(0.68, 0.28, 12, makeMetalMat(0x94a3b8, 0.55, 0.26), 0.16);
+    g2.position.set(0.70, 0, -0.15);
+    g2.rotation.y = Math.PI/12;
+    const g3 = createGear(0.46, 0.28, 8, makeMetalMat(0x6366f1, 0.48, 0.3), 0.12);
+    g3.position.set(1.485, 0, 0.635);
+    g3.rotation.y = Math.PI/8;
+    gearGroup.add(g1, g2, g3);
+    gearGroup.position.set(0, 0.18, 0);
+    rotX = 0.65; rotY = -0.22;
     document.getElementById('modelTypeLabel').textContent='Spur Gear System';
   }
   else if(type==='arm'){
-    // Base
-    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.65,0.25,32), makeCyanMat()); base.position.y=-1.8; gearGroup.add(base);
-    // Seg 1
-    const s1=new THREE.Mesh(new THREE.BoxGeometry(0.22,1.4,0.22), makePurpleMat()); s1.position.y=-1.05; gearGroup.add(s1);
-    // Joint 1
-    const j1=new THREE.Mesh(new THREE.SphereGeometry(0.2,20,20), makeCyanMat()); j1.position.y=-0.3; gearGroup.add(j1);
-    // Seg 2
-    const s2=new THREE.Mesh(new THREE.BoxGeometry(0.18,1.2,0.18), makeGoldMat()); s2.position.set(0.5,0.25,0); s2.rotation.z=-0.55; gearGroup.add(s2);
-    // Joint 2
-    const j2=new THREE.Mesh(new THREE.SphereGeometry(0.17,20,20), makeCyanMat()); j2.position.set(0.88,0.72,0); gearGroup.add(j2);
-    // Seg 3
-    const s3=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.85,0.14), makeGrayMat()); s3.position.set(1.22,1.08,0); s3.rotation.z=-0.3; gearGroup.add(s3);
-    // Gripper
-    const gr1=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.35,0.06), makeCyanMat()); gr1.position.set(1.4,1.42,-0.12); gearGroup.add(gr1);
-    const gr2=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.35,0.06), makeCyanMat()); gr2.position.set(1.4,1.42,0.12); gearGroup.add(gr2);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 0.28, 36), makeMetalMat(0x475569, 0.55, 0.3));
+    base.position.y = -1.55;
+    const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.3, 0.22), makeMetalMat(0x38bdf8, 0.48, 0.28));
+    s1.position.y = -0.82;
+    const j1 = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 24), makeMetalMat(0xcbd5e1, 0.6, 0.2));
+    j1.position.y = -0.14;
+    const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.15, 0.18), makeMetalMat(0x6366f1, 0.48, 0.3));
+    s2.position.set(0.4, 0.34, 0); s2.rotation.z = -0.6;
+    const j2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), makeMetalMat(0xcbd5e1, 0.6, 0.2));
+    j2.position.set(0.75, 0.78, 0);
+    const s3 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.75, 0.13), makeMetalMat(0x38bdf8, 0.48, 0.28));
+    s3.position.set(1.04, 1.04, 0); s3.rotation.z = -0.45;
+    const gr1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.06), makeMetalMat(0xe2e8f0, 0.6, 0.2));
+    gr1.position.set(1.24, 1.36, -0.1);
+    const gr2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.06), makeMetalMat(0xe2e8f0, 0.6, 0.2));
+    gr2.position.set(1.24, 1.36, 0.1);
+    gearGroup.add(base, s1, j1, s2, j2, s3, gr1, gr2);
+    gearGroup.position.set(-0.35, 0.15, 0);
+    rotX = 0.16; rotY = -0.32;
     document.getElementById('modelTypeLabel').textContent='6-DOF Robot Arm';
   }
   else if(type==='ring'){
-    // Ring / Planetary
-    const outer=new THREE.Mesh(new THREE.TorusGeometry(1.3,0.18,16,60), makeCyanMat()); gearGroup.add(outer);
-    const sun=createGear(0.38,0.3,8,makeGoldMat()); gearGroup.add(sun);
+    // Horizontal ring gear enclosing sun + 3 planets
+    const outer = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.14, 20, 64), makeMetalMat(0x475569, 0.55, 0.28));
+    outer.rotation.x = Math.PI/2;
+    const sun = createGear(0.38, 0.28, 10, makeMetalMat(0x38bdf8, 0.48, 0.26), 0.1);
+    gearGroup.add(outer, sun);
     for(let i=0;i<3;i++){
-      const a=(i/3)*Math.PI*2;
-      const pl=createGear(0.32,0.28,6,makePurpleMat());
-      pl.position.set(Math.cos(a)*0.86,0,Math.sin(a)*0.86);
+      const a = (i/3)*Math.PI*2;
+      const pl = createGear(0.33, 0.26, 8, makeMetalMat(0x6366f1, 0.48, 0.3), 0.09);
+      pl.position.set(Math.cos(a)*0.68, 0, Math.sin(a)*0.68);
       gearGroup.add(pl);
     }
-    const carrier=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.35,16),makeGrayMat()); gearGroup.add(carrier);
+    gearGroup.position.set(0, 0.18, 0);
+    rotX = 0.68; rotY = 0;
     document.getElementById('modelTypeLabel').textContent='Planetary Gear';
   }
-
   scene.add(gearGroup);
 }
 
@@ -1730,33 +1738,34 @@ function setModel(type, btn){
   document.querySelectorAll('.ctrl-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   buildModel(type);
-  rotX=0; rotY=0;
 }
-function resetCamera(){ rotX=0; rotY=0; camera.position.set(0,1.5,5.5); }
 
-let autoRot = true;
+function resetCamera(){
+  rotX = currentModel==='arm' ? 0.16 : 0.65;
+  rotY = -0.22;
+  if(camera) camera.position.set(0, 0.25, 5.8);
+}
+
 function animate3D(){
   requestAnimationFrame(animate3D);
   if(gearGroup){
-    if(!isDragging && autoRot) rotY += 0.006;
+    if(!isDragging) rotY += 0.0045;
     gearGroup.rotation.x = rotX;
     gearGroup.rotation.y = rotY;
-    // Internal gear spin for gears model
-    if(currentModel==='gears' && gearGroup.children.length>0){
-      gearGroup.children[0].rotation.y += 0.012;
-      if(gearGroup.children[1]) gearGroup.children[1].rotation.y -= 0.019;
-      if(gearGroup.children[2]) gearGroup.children[2].rotation.y += 0.028;
+    if(currentModel==='gears' && gearGroup.children.length>=3){
+      gearGroup.children[0].rotation.y += 0.01;
+      gearGroup.children[1].rotation.y -= 0.015;
+      gearGroup.children[2].rotation.y += 0.0225;
     }
-    if(currentModel==='ring' && gearGroup.children.length>4){
+    if(currentModel==='ring' && gearGroup.children.length>=5){
       gearGroup.children[1].rotation.y += 0.02;
-      [2,3,4].forEach(i=>{ if(gearGroup.children[i]) gearGroup.children[i].rotation.y -= 0.035; });
+      [2,3,4].forEach(i=>{ if(gearGroup.children[i]) gearGroup.children[i].rotation.y -= 0.025; });
     }
   }
   renderer.render(scene, camera);
 }
 
-// Init Three.js after page visible
-document.addEventListener('DOMContentLoaded', ()=>{ setTimeout(initThree, 2600); });
+document.addEventListener('DOMContentLoaded', initThree);
 
 /* ══════════════════════════════
    SCROLL REVEAL
