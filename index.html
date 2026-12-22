@@ -587,7 +587,7 @@
   @media(max-width:640px){
     .nav-links { display:none; }
     .hamburger { display:flex; }
-    nav.open { display:flex !important; flex-direction:column; position:absolute; top:100%; left:0; right:0; background:var(--nav-bg); padding:1.4rem 5%; border-bottom:1px solid var(--border); gap:1rem; }
+    .nav-links.open { display:flex !important; flex-direction:column; position:absolute; top:100%; left:0; right:0; background:var(--nav-bg); padding:1.4rem 5%; border-bottom:1px solid var(--border); gap:1rem; }
     .stat-item { border-right:none; border-bottom:1px solid var(--border); }
     .form-row  { grid-template-columns:1fr; }
     .model-specs { grid-template-columns:1fr; }
@@ -1250,303 +1250,213 @@
 <div class="divider"></div>
 
 <!-- ════════════════════════════════════════
-     ADD PROJECT MODAL
-════════════════════════════════════════ -->
-<div class="proj-modal-overlay" id="projectModal">
-  <div class="proj-modal-box">
-    <div class="proj-modal-header">
-      <div>
-        <div style="font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);margin-bottom:0.3rem;">⚡ Project Upload</div>
-        <h3 class="proj-modal-title"> Add New Project </h3>
-      </div>
-      <button class="proj-modal-close" onclick="closeProjectModal()">✕</button>
-    </div>
-    <form id="addProjectForm" onsubmit="handleAddProject(event)">
-      <div class="proj-form-row">
-        <div class="proj-form-group">
-          <label class="proj-label">Project Name *</label>
-          <input class="proj-input" type="text" id="pName" placeholder="e.g. SmartBot v2" required maxlength="40"/>
-        </div>
-        <div class="proj-form-group" style="flex:0 0 120px;">
-          <label class="proj-label">Icon (Emoji) *</label>
-          <input class="proj-input" type="text" id="pIcon" placeholder="🤖" required maxlength="4" style="font-size:1.5rem;text-align:center;"/>
-        </div>
-      </div>
-      <div class="proj-form-group">
-        <label class="proj-label">Description *</label>
-        <textarea class="proj-input" id="pDesc" placeholder="Project ke baare mein batao — kya banaaya, kaise kaam karta hai..." required maxlength="200" rows="3"></textarea>
-        <div class="char-count"><span id="descCount">0</span>/200</div>
-      </div>
-      <div class="proj-form-row">
-        <div class="proj-form-group">
-          <label class="proj-label">Status *</label>
-          <select class="proj-input" id="pStatus">
-            <option value="active">🟢 Active</option>
-            <option value="dev">🔵 In Development</option>
-            <option value="concept">🔮 Concept</option>
-            <option value="completed">✅ Completed</option>
-            <option value="paused">⏸️ Paused</option>
-          </select>
-        </div>
-        <div class="proj-form-group">
-          <label class="proj-label">Card Accent</label>
-          <select class="proj-input" id="pColor">
-            <option value="cn">🔵 Cyan</option>
-            <option value="bl">💙 Blue</option>
-            <option value="pu">🟣 Purple</option>
-            <option value="pk">🩷 Pink</option>
-            <option value="gr">🟢 Green</option>
-          </select>
-        </div>
-      </div>
-      <div class="proj-form-group">
-        <label class="proj-label">Tech Tags <span style="color:var(--muted);font-weight:400;">(comma se alag karo, max 5)</span></label>
-        <input class="proj-input" type="text" id="pTags" placeholder="Python, Arduino, OpenCV, Flutter"/>
-      </div>
-      <div class="proj-form-group">
-        <label class="proj-label">Icon Background Color</label>
-        <div class="color-picker-row" id="iconColorPicker">
-          <div class="clr-opt selected" data-clr="rgba(0,210,255,0.12)" style="background:rgba(0,210,255,0.3);" onclick="pickIconClr(this)"><span>●</span></div>
-          <div class="clr-opt" data-clr="rgba(123,47,247,0.12)" style="background:rgba(123,47,247,0.3);" onclick="pickIconClr(this)"><span>●</span></div>
-          <div class="clr-opt" data-clr="rgba(255,0,110,0.12)" style="background:rgba(255,0,110,0.3);" onclick="pickIconClr(this)"><span>●</span></div>
-          <div class="clr-opt" data-clr="rgba(0,200,100,0.12)" style="background:rgba(0,200,100,0.3);" onclick="pickIconClr(this)"><span>●</span></div>
-          <div class="clr-opt" data-clr="rgba(255,170,0,0.12)" style="background:rgba(255,170,0,0.3);" onclick="pickIconClr(this)"><span>●</span></div>
-        </div>
-      </div>
-      <!-- Live Preview -->
-      <div class="proj-form-group">
-        <label class="proj-label">📋 Live Preview</label>
-        <div class="proj-live-preview">
-          <div class="proj-icon" id="prevIcon" style="background:rgba(0,210,255,0.12);font-size:1.5rem;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:0.9rem;">🚀</div>
-          <div style="font-family:'Orbitron',monospace;font-size:0.9rem;color:var(--white);margin-bottom:0.3rem;" id="prevName">Project Name</div>
-          <div class="proj-status s-active" id="prevStatus" style="font-size:0.65rem;margin-bottom:0.7rem;display:inline-block;">🟢 Active</div>
-          <div style="font-size:0.82rem;color:var(--muted);line-height:1.55;" id="prevDesc">Description yahan dikhega...</div>
-          <div class="proj-tags" id="prevTags" style="margin-top:0.7rem;gap:0.35rem;display:flex;flex-wrap:wrap;"></div>
-        </div>
-      </div>
-      <div class="proj-modal-footer">
-        <button type="button" class="proj-btn-cancel" onclick="closeProjectModal()">Cancel</button>
-        <button type="submit" class="proj-btn-submit">🚀 Project Add Karo!</button>
-      </div>
-    </form>
-  </div>
-</div></section>
-<div class="divider"></div>
-
-<!-- ════════════════════════════════════════
      VIDEO / MEDIA GALLERY
 ════════════════════════════════════════ -->
 <section id="gallery" class="section alt-bg">
   <div class="section-head reveal">
-    <span class="section-tag">🎬 Media &amp; Visuals</span>
-    <h2 class="section-title">Animation &amp; Video Gallery</h2>
-    <p class="section-desc">Watch our robotics demos, AI animations, and project walkthroughs. Upload your own videos to replace these placeholders.</p>
+    <span class="section-tag">Media &amp; Visuals</span>
+    <h2 class="section-title">Demos &amp; Video Gallery</h2>
+    <p class="section-desc">Product walkthroughs, 3D CAD animations, and engineering builds from Yantrigen Labs.</p>
   </div>
-  <div class="gallery-grid reveal" style="max-width:1100px;margin:0 auto;">
-
-   <!-- MechScribe App Demo Video Card -->
-<div class="gallery-card" style="background: #1e293b; border-radius: 10px; overflow: hidden; cursor: default;">
-    
-    <!-- Aapka apna YouTube Video -->
-    <div style="width: 100%; height: 220px;">
-         <iframe width="100%" height="100%" src="https://www.youtube.com/embed/kM9tqwzYJYY" title="MechScribe Demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  <div class="gallery-grid reveal">
+    <!-- MechScribe App Demo -->
+    <div class="gallery-card" style="cursor: default;">
+      <div style="width:100%; height:220px;">
+        <iframe width="100%" height="100%" loading="lazy" src="https://www.youtube.com/embed/kM9tqwzYJYY" title="MechScribe App Demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="gallery-info">
+        <h4>MechScribe App Demo</h4>
+        <p>Full walkthrough of the MechScribe mobile app — interface, utilities, and syllabus workflow for Mechanical Engineering.</p>
+      </div>
     </div>
 
-    <!-- Video ke niche ka text -->
-    <div class="gallery-info" style="padding: 15px;">
-        <h4 style="color: #f8fafc; margin-top: 0; font-size: 1.1em;">MechScribe App Demo</h4>
-        <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 0;">Full walkthrough of the MechScribe mobile app—features, UI, and syllabus management system for ME students.</p>
-    </div>
-</div>
-
-   <!-- AI Chatbot in Action Video Card -->
-<div class="gallery-card" style="background: #1e293b; border-radius: 10px; overflow: hidden; cursor: default;">
-    
-    <!-- Aapka apna YouTube Video (AI Chatbot) -->
-    <div style="width: 100%; height: 220px;">
-         <iframe width="100%" height="100%" src="https://www.youtube.com/embed/HbiwIfxVmaU" title="AI Chatbot Demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <!-- AI Chatbot in Action -->
+    <div class="gallery-card" style="cursor: default;">
+      <div style="width:100%; height:220px;">
+        <iframe width="100%" height="100%" loading="lazy" src="https://www.youtube.com/embed/HbiwIfxVmaU" title="AI Chatbot Demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="gallery-info">
+        <h4>AI Chatbot in Action</h4>
+        <p>Live demonstration of the AI Support Chatbot handling multi-turn customer conversations in real time.</p>
+      </div>
     </div>
 
-    <!-- Video ke niche ka text -->
-    <div class="gallery-info" style="padding: 15px;">
-        <h4 style="color: #f8fafc; margin-top: 0; font-size: 1.1em;">AI Chatbot in Action</h4>
-        <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 0;">Live demonstration of the AI Support Chatbot handling multi-turn customer conversations in real-time.</p>
-    </div>
-</div>
-
-<!-- RoboArm Mk.I CAD Animation Video Card -->
-<div class="gallery-card" style="background: #1e293b; border-radius: 10px; overflow: hidden; cursor: default;">
-    
-    <!-- Aapka apna YouTube Video (RoboArm) -->
-    <div style="width: 100%; height: 220px;">
-         <iframe width="100%" height="100%" src="https://www.youtube.com/embed/-WTJZpTxSEw" title="RoboArm Mk.I CAD Animation" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <!-- RoboArm Mk.I CAD Animation -->
+    <div class="gallery-card" style="cursor: default;">
+      <div style="width:100%; height:220px;">
+        <iframe width="100%" height="100%" loading="lazy" src="https://www.youtube.com/embed/-WTJZpTxSEw" title="RoboArm Mk.I CAD Animation" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="gallery-info">
+        <h4>RoboArm Mk.I — CAD Animation</h4>
+        <p>3D CAD animation of the RoboArm Mk.I showcasing kinematics, joint angles, and pick-and-place motion simulation.</p>
+      </div>
     </div>
 
-    <!-- Video ke niche ka text -->
-    <div class="gallery-info" style="padding: 15px;">
-        <h4 style="color: #f8fafc; margin-top: 0; font-size: 1.1em;">RoboArm Mk.I - CAD Animation</h4>
-        <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 0;">3D CAD animation of the RoboArm Mk.I showing kinematics, joint angles, and object-pick simulation.</p>
-    </div>
-</div>
-
-  <!-- Gear System Explainer Video Card -->
-<div class="gallery-card" style="background: #1e293b; border-radius: 10px; overflow: hidden; cursor: default;">
-    
-    <!-- Aapka apna YouTube Video (Gear System) -->
-    <div style="width: 100%; height: 220px;">
-         <iframe width="100%" height="100%" src="https://www.youtube.com/embed/ef9KzU_POBk" title="Gear System Explainer" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <!-- Gear System Explainer -->
+    <div class="gallery-card" style="cursor: default;">
+      <div style="width:100%; height:220px;">
+        <iframe width="100%" height="100%" loading="lazy" src="https://www.youtube.com/embed/ef9KzU_POBk" title="Gear System Explainer" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="gallery-info">
+        <h4>Gear System Explainer</h4>
+        <p>Animated explainer of planetary gear systems, sun and planet gears, and mechanical torque transmission.</p>
+      </div>
     </div>
 
-    <!-- Video ke niche ka text -->
-    <div class="gallery-info" style="padding: 15px;">
-        <h4 style="color: #f8fafc; margin-top: 0; font-size: 1.1em;">Gear System Explainer</h4>
-        <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 0;">Animated explainer of planetary gear systems, sun & planet gears, and mechanical torque efficiency.</p>
-    </div>
-</div>
-
-    <!-- Yantrigen Labs Origin Story Video Card -->
-<div class="gallery-card" style="background: #1e293b; border-radius: 10px; overflow: hidden; cursor: default;">
-    
-    <!-- Aapka apna YouTube Video (Origin Story) -->
-    <div style="width: 100%; height: 220px;">
-         <iframe width="100%" height="100%" src="https://www.youtube.com/embed/IbPbRzl2KTQ" title="Yantrigen Labs - Origin Story" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <!-- Yantrigen Labs Origin Story -->
+    <div class="gallery-card" style="cursor: default;">
+      <div style="width:100%; height:220px;">
+        <iframe width="100%" height="100%" loading="lazy" src="https://www.youtube.com/embed/IbPbRzl2KTQ" title="Yantrigen Labs - Origin Story" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="gallery-info">
+        <h4>Yantrigen Labs — Origin Story</h4>
+        <p>A closer look at the founding vision behind Yantrigen Labs, fusing Mechanical Engineering with AI automation.</p>
+      </div>
     </div>
 
-    <!-- Video ke niche ka text -->
-    <div class="gallery-info" style="padding: 15px;">
-        <h4 style="color: #f8fafc; margin-top: 0; font-size: 1.1em;">Yantrigen Labs - Origin Story</h4>
-        <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 0;">A cinematic look at the inception of Yantrigen Labs, fusing Mechanical Engineering with AI.</p>
+    <!-- Engineering Roadmap -->
+    <div class="gallery-card" style="cursor: default;">
+      <div style="width:100%; height:220px;">
+        <iframe width="100%" height="100%" loading="lazy" src="https://www.youtube.com/embed/s6Wkff7fd2Y" title="Mission GATE - Career Roadmap" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="gallery-info">
+        <h4>Mission GATE — Engineering Roadmap</h4>
+        <p>Founder's technical roadmap from Mechanical Engineering to advanced robotics research and M.Tech specialization.</p>
+      </div>
     </div>
-</div>
-    
- <!-- GATE & M.Tech Roadmap Video Card -->
-<div class="gallery-card" style="background: #1e293b; border-radius: 10px; overflow: hidden; cursor: default;">
-    
-    <!-- Aapka apna YouTube Video (GATE Roadmap) -->
-    <div style="width: 100%; height: 220px;">
-         <iframe width="100%" height="100%" src="https://www.youtube.com/embed/s6Wkff7fd2Y" title="Mission GATE - Career Roadmap" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-    </div>
-
-    <!-- Video ke niche ka text -->
-    <div class="gallery-info" style="padding: 15px;">
-        <h4 style="color: #f8fafc; margin-top: 0; font-size: 1.1em;">Mission GATE - Career Roadmap</h4>
-        <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 0;">My academic and professional journey from B.E. Mechanical to pursuing an M.Tech in Robotics.</p>
-    </div>
-</div>
+  </div>
 </section>
 <div class="divider"></div>
-  
-  <!-- Join Yantrigen Club Banner -->
-<section style="padding: 40px 20px;">
-    <div style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #38bdf8; border-radius: 15px; padding: 40px 20px; text-align: center; max-width: 800px; margin: 0 auto; box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);">
-        
-        <h3 style="color: #f8fafc; font-size: 2em; margin-top: 0; margin-bottom: 10px;">🚀 Join Yantrigen Club</h3>
-        
-        <p style="color: #94a3b8; font-size: 1.1em; margin-bottom: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">
-            Passionate about Robotics, AI, and Mechanical Engineering? Join our private student club to collaborate on cutting-edge projects, build hardware prototypes, and compete in national hackathons!
-        </p>
-        
-        <!-- Join Button -->
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeGRrqX7aeJgVgdL4GrHp04UgK56ebg9c2t4zvZ__rRbGhIVA/viewform?usp=dialog" target="_blank" style="display: inline-block; background-color: #38bdf8; color: #0f172a; padding: 15px 35px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 1.2em; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);">
-            Apply to Join
-        </a>
-
-    </div>
-</section>
 
 <!-- ════════════════════════════════════════
-     FOUNDERS 
+     COLLABORATE BANNER
+════════════════════════════════════════ -->
+<section class="section" style="padding: 4rem 5%;">
+  <div class="reveal" style="background:var(--card-bg); border:1px solid rgba(0,210,255,0.35); border-radius:20px; padding:2.8rem 2rem; text-align:center; max-width:860px; margin:0 auto; backdrop-filter:blur(12px); box-shadow:0 12px 40px rgba(0,210,255,0.08);">
+    <span class="section-tag">Careers &amp; Collaboration</span>
+    <h3 style="font-family:'Orbitron',monospace; font-size:clamp(1.35rem,3vw,1.9rem); color:var(--white); margin-bottom:0.8rem;">Collaborate With Yantrigen Labs</h3>
+    <p style="color:var(--text); font-size:0.98rem; line-height:1.7; max-width:600px; margin:0 auto 1.8rem;">
+      Passionate about robotics, 3D CAD design, embedded hardware, or AI automation? Connect with our engineering team to contribute to real-world prototypes and builds.
+    </p>
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSeGRrqX7aeJgVgdL4GrHp04UgK56ebg9c2t4zvZ__rRbGhIVA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" class="btn-primary">Apply to Collaborate →</a>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+     TEAM / LEADERSHIP
 ════════════════════════════════════════ -->
 <section id="team" class="section">
   <div class="section-head reveal">
-    <span class="section-tag">👥 The Founders</span>
+    <span class="section-tag">Leadership &amp; Team</span>
     <h2 class="section-title">Minds Behind the Machines</h2>
-   <!-- THE FOUNDERS SECTION -->
-<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 40px 20px; width: 100%;">
+    <p class="section-desc">The engineering team turning CAD assemblies, embedded systems, and AI concepts into working products.</p>
+  </div>
 
-    <!-- 1. Aapka Founder Card (Center) -->
-    <div style="background: #1e293b; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px; width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-        <!-- Aapki photo yahan aayegi -->
-        <img src="profile.jpg" alt="Shubham Gaikwad" style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid #38bdf8; margin-bottom: 15px; background: #0f172a;">
-        
-        <h3 style="color: #f8fafc; margin: 0 0 5px 0;">Shubham Gaikwad</h3>
-        <p style="color: #38bdf8; font-size: 0.85em; font-weight: bold; letter-spacing: 1px; margin-bottom: 20px; text-transform: uppercase;">Founder & Lead Engineer</p>
-        
-        <p style="color: #cbd5e1; font-size: 0.9em; line-height: 1.6; margin-bottom: 20px;">
-            Mechanical Engineering student with a passion for robotics, CAD design, and AI-driven automation. Leads development on MechScribe and hardware projects.
-        </p>
-        
-        <!-- Skills Tags -->
-        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-            <span style="background: rgba(56, 189, 248, 0.1); color: #38bdf8; padding: 5px 12px; border-radius: 20px; font-size: 0.8em; border: 1px solid rgba(56, 189, 248, 0.3);">Robotics</span>
-            <span style="background: rgba(56, 189, 248, 0.1); color: #38bdf8; padding: 5px 12px; border-radius: 20px; font-size: 0.8em; border: 1px solid rgba(56, 189, 248, 0.3);">CAD/CAM</span>
-            <span style="background: rgba(56, 189, 248, 0.1); color: #38bdf8; padding: 5px 12px; border-radius: 20px; font-size: 0.8em; border: 1px solid rgba(56, 189, 248, 0.3);">Arduino</span>
-        </div>
+  <!-- Founder Card -->
+  <div class="founder-card reveal" style="margin:0 auto 3.5rem; max-width:420px; width:100%;">
+    <img src="profile.jpg" alt="Shubham Gaikwad" style="width:96px; height:96px; border-radius:50%; object-fit:cover; border:2px solid var(--cyan); margin:0 auto 1.1rem; display:block; background:var(--bg2);">
+    <h3>Shubham Gaikwad</h3>
+    <div class="founder-role">Founder &amp; CEO · Lead Engineer</div>
+    <p>Mechanical Engineering founder focused on robotics design, FreeCAD assemblies, embedded control systems, and AI automation. Leads product architecture across MechScribe, RoboArm Mk.I, and hardware builds.</p>
+    <div class="founder-chips">
+      <span class="founder-chip">Robotics</span>
+      <span class="founder-chip">CAD/CAM</span>
+      <span class="founder-chip">Arduino &amp; ESP32</span>
+      <span class="founder-chip">AI Automation</span>
     </div>
-  <!-- Yantrigen Club Members Section -->
-<section id="club-members" style="padding: 50px 20px; text-align: center;">
-    <h3 style="color: #38bdf8; font-size: 2em; margin-bottom: 10px;">Our Core Team & Members</h3>
-    <p style="color: #94a3b8; font-size: 1em; margin-bottom: 30px;">The brilliant minds building the future of robotics at Yantrigen Labs.</p>
-    
-<!-- Yantrigen Club Members - Card Style -->
-<section id="club-members" style="padding: 60px 20px; text-align: center;">
-    
-    <!-- Section Header -->
-    <h2 style="color: #f8fafc; font-size: 2.5em; margin-bottom: 10px;">Our Core Team & Members</h2>
-    <p style="color: #94a3b8; font-size: 1.1em; margin-bottom: 40px;">The brilliant minds building the future of robotics at Yantrigen Labs.</p>
-    
-    <!-- Card Grid Container -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; text-align: left;">
+  </div>
 
-        <!-- Yash Holkar Card -->
-        <div style="background: #1e293b; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 30px; display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-            <h3 style="color: #f8fafc; font-size: 1.4em; margin-top: 0; margin-bottom: 8px;">Yash Holkar</h3>
-            <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 20px;">Role: <span style="color: #38bdf8;">Club Member</span> | Joined: Sept 2026</p>
-            <p style="color: #cbd5e1; font-size: 0.95em; line-height: 1.6; margin-bottom: 25px; flex-grow: 1;">Dedicated to learning advanced mechanical systems and collaborating on core engineering designs. Always looking for new challenges in structural analysis.</p>
-            <a href="#" style="color: #38bdf8; text-decoration: none; font-size: 0.9em; font-weight: bold; transition: color 0.2s;" onmouseover="this.style.color='#f8fafc'" onmouseout="this.style.color='#38bdf8'">Connect / View Work &rarr;</a>
-        </div>
+  <!-- Core Engineering Team -->
+  <div class="section-head reveal" style="margin-bottom:2rem;">
+    <span class="section-tag">Engineering Contributors</span>
+    <h3 style="font-family:'Orbitron',monospace; font-size:clamp(1.25rem,2.5vw,1.7rem); color:var(--white);">Our Core Team</h3>
+  </div>
 
-        <!-- Vijay Kanojiya Card -->
-        <div style="background: #1e293b; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 30px; display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-            <h3 style="color: #f8fafc; font-size: 1.4em; margin-top: 0; margin-bottom: 8px;">Vijay Kanojiya</h3>
-            <p style="color: #94a3b8; font-size: 0.85em; margin-bottom: 20px;">Role: <span style="color: #38bdf8;">Club Member</span> | Joined: Sept 2026</p>
-            <p style="color: #cbd5e1; font-size: 0.95em; line-height: 1.6; margin-bottom: 25px; flex-grow: 1;">Committed to hardware development and hands-on prototyping within the Yantrigen community. Brings concepts from screen to physical reality.</p>
-            <a href="#" style="color: #38bdf8; text-decoration: none; font-size: 0.9em; font-weight: bold; transition: color 0.2s;" onmouseover="this.style.color='#f8fafc'" onmouseout="this.style.color='#38bdf8'">Connect / View Work &rarr;</a>
-        </div>
-      <div style="background-color: #1e293b; border-radius: 8px; padding: 30px; display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-  <h3>Vidhi Kaikadi</h3>
-  <p>Role: <span style="color: #38bdf8;">Club Member</span> | Joined: Oct 2026</p>
-  <p style="line-height: 1.6; flex-grow: 1;">Passionate about 3D modeling and mechanical part design. Transforms complex engineering concepts into precise digital prototypes. Plays a crucial role in structuring and designing the physical components of our robotic innovations.</p>
-  <a href="#" style="color: #38bdf8; text-decoration: none; font-weight: bold; transition: color 0.2s;" onmouseover="this.style.color='#f8fafc'" onmouseout="this.style.color='#38bdf8'">Connect / View Work &rarr;</a>
-</div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.6rem; max-width:1100px; margin:0 auto;">
+    <!-- Yash Holkar -->
+    <div class="reveal" style="background:var(--card-bg); border:1px solid var(--border); border-left:3px solid var(--cyan); border-radius:16px; padding:1.8rem; backdrop-filter:blur(12px); display:flex; flex-direction:column; transition:var(--transition);">
+      <h4 style="font-family:'Orbitron',monospace; font-size:1.05rem; color:var(--white); margin-bottom:0.35rem;">Yash Holkar</h4>
+      <p style="color:var(--muted); font-size:0.82rem; margin-bottom:1rem;"><strong style="color:var(--cyan);">Core Team Member</strong> · Joined Sept 2026</p>
+      <p style="color:var(--text); font-size:0.9rem; line-height:1.65; margin-bottom:1.3rem; flex-grow:1;">Focused on mechanical systems and collaborating on core engineering designs, mechanisms, and structural analysis across Yantrigen Labs projects.</p>
+      <a href="#contact" class="read-more-link">Get in Touch →</a>
     </div>
+
+    <!-- Vijay Kanojiya -->
+    <div class="reveal" style="background:var(--card-bg); border:1px solid var(--border); border-left:3px solid var(--cyan); border-radius:16px; padding:1.8rem; backdrop-filter:blur(12px); display:flex; flex-direction:column; transition:var(--transition);">
+      <h4 style="font-family:'Orbitron',monospace; font-size:1.05rem; color:var(--white); margin-bottom:0.35rem;">Vijay Kanojiya</h4>
+      <p style="color:var(--muted); font-size:0.82rem; margin-bottom:1rem;"><strong style="color:var(--cyan);">Core Team Member</strong> · Joined Sept 2026</p>
+      <p style="color:var(--text); font-size:0.9rem; line-height:1.65; margin-bottom:1.3rem; flex-grow:1;">Contributes to hardware development and hands-on prototyping — bringing mechanical and electronic concepts from CAD screens to working builds.</p>
+      <a href="#contact" class="read-more-link">Get in Touch →</a>
+    </div>
+
+    <!-- Vidhi Kaikadi -->
+    <div class="reveal" style="background:var(--card-bg); border:1px solid var(--border); border-left:3px solid var(--cyan); border-radius:16px; padding:1.8rem; backdrop-filter:blur(12px); display:flex; flex-direction:column; transition:var(--transition);">
+      <h4 style="font-family:'Orbitron',monospace; font-size:1.05rem; color:var(--white); margin-bottom:0.35rem;">Vidhi Kaikadi</h4>
+      <p style="color:var(--muted); font-size:0.82rem; margin-bottom:1rem;"><strong style="color:var(--cyan);">Core Team Member</strong> · Joined Oct 2026</p>
+      <p style="color:var(--text); font-size:0.9rem; line-height:1.65; margin-bottom:1.3rem; flex-grow:1;">Specializes in 3D modeling and mechanical part design — transforming engineering requirements into precise digital CAD prototypes for robotic assemblies.</p>
+      <a href="#contact" class="read-more-link">Get in Touch →</a>
+    </div>
+  </div>
+
+  <!-- Portfolio Download -->
+  <div class="download-area reveal">
+    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:1rem;">Download our engineering portfolio and resume</p>
+    <a href="Shubham_Portfolio.pdf.pdf" download class="btn-download">
+      <span>Download Yantrigen Portfolio (PDF) →</span>
+    </a>
+  </div>
 </section>
-    </div>
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+     CONTACT
+════════════════════════════════════════ -->
+<section id="contact" class="section alt-bg">
+  <div class="contact-inner reveal">
+    <span class="section-tag">Get In Touch</span>
+    <h2 class="section-title">Start a Project With Us</h2>
+    <p class="section-desc">Looking for a custom robotics prototype, FreeCAD 3D design, Arduino/ESP32 build, or AI automation solution? Send us your requirements below.</p>
+
+    <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)">
+      <div class="form-row">
+        <input type="text" name="name" placeholder="Your Name *" required/>
+        <input type="email" name="email" placeholder="Your Email *" required/>
+      </div>
+      <select name="service" required>
+        <option value="" disabled selected>Select Inquiry Type *</option>
+        <option value="Custom Robotics Prototype">Custom Robotics Prototype</option>
+        <option value="3D CAD / FreeCAD Design">3D CAD / FreeCAD Design</option>
+        <option value="Arduino / ESP32 Build">Arduino / ESP32 Build</option>
+        <option value="AI Chatbot / Automation">AI Chatbot / Automation</option>
+        <option value="Collaboration / Partnership">Collaboration / Partnership</option>
+        <option value="General Inquiry">General Inquiry</option>
+      </select>
+      <textarea name="message" placeholder="Tell us about your project, timeline, or question *" required></textarea>
+      <button type="submit" class="submit-btn">SEND INQUIRY →</button>
+    </form>
+
+    <p id="formNotice" style="margin-top:0.9rem; font-size:0.84rem; color:var(--cyan); display:none;"></p>
+    <p style="margin-top:1.4rem; font-size:0.85rem; color:var(--muted);">
+      Prefer a quick Google Form?
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSeGRrqX7aeJgVgdL4GrHp04UgK56ebg9c2t4zvZ__rRbGhIVA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" style="color:var(--cyan); text-decoration:none; font-weight:600;">Submit via Project Form →</a>
+    </p>
+  </div>
 </section>
 
-    <!-- 2. Download Button (Niche) -->
-    <div style="text-align: center; margin-top: 10px;">
-        <p style="color: #94a3b8; font-size: 0.9em; margin-bottom: 15px;">Download our professional portfolio / resume</p>
-        
-        <a href="Shubham_Portfolio.pdf.pdf" download style="display: inline-block; background-color: transparent; color: #38bdf8; border: 2px solid #38bdf8; padding: 12px 30px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 1em; transition: 0.3s;">
-            📄 Download Yantrigen Portfolio (PDF)
-        </a>
-    </div>
-
-</div>
 <!-- ════════════════════════════════════════
      FOOTER
 ════════════════════════════════════════ -->
 <footer>
   <span class="footer-logo">YANTRIGEN LABS</span>
   <p>&copy; 2026 Yantrigen Labs. All rights reserved.</p>
-  <p>Built by <strong>Shubham Gaikwad</strong> · Mechanical Engineering Innovators</p>
-  <p style="margin-top:0.4rem;font-size:0.76rem;opacity:0.5;">Built with Intelligence. Powered by Innovation.</p>
+  <p>Founded by <strong>Shubham Gaikwad</strong> · Robotics, CAD &amp; AI Engineering</p>
+  <p style="margin-top:0.4rem; font-size:0.76rem; opacity:0.65;">Pune, Maharashtra · Built with Intelligence. Powered by Innovation.</p>
 </footer>
 
 
 <!-- ════════════════════════════════════════
-     JAVASCRIPT — All features
+     JAVASCRIPT
 ════════════════════════════════════════ -->
 <script>
 /* ══════════════════════════════
@@ -1554,7 +1464,8 @@
 ══════════════════════════════ */
 window.addEventListener('load', () => {
   setTimeout(() => {
-    document.getElementById('preloader').classList.add('hide');
+    const pre = document.getElementById('preloader');
+    if (pre) pre.classList.add('hide');
   }, 2400);
 });
 
@@ -1564,12 +1475,14 @@ window.addEventListener('load', () => {
 const dot  = document.getElementById('cursor-dot');
 const ring = document.getElementById('cursor-ring');
 let mx=0, my=0, rx=0, ry=0;
-document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx+'px'; dot.style.top = my+'px'; });
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  if (dot) { dot.style.left = mx+'px'; dot.style.top = my+'px'; }
+});
 (function animRing(){
   rx += (mx - rx) * 0.12;
   ry += (my - ry) * 0.12;
-  ring.style.left = rx+'px';
-  ring.style.top  = ry+'px';
+  if (ring) { ring.style.left = rx+'px'; ring.style.top = ry+'px'; }
   requestAnimationFrame(animRing);
 })();
 document.querySelectorAll('a, button, .ctrl-btn, .gallery-card, .project-card, .founder-card, .theme-toggle').forEach(el => {
@@ -1728,13 +1641,11 @@ function buildModel(type){
     const rubberMat = makeMetalMat(0x0f172a, 0.15, 0.85);
     const ledMat    = makeGlowMat(0x00d2ff, 1.3);
 
-    // Subtle CAD floor grid
     const grid = new THREE.GridHelper(3.4, 12, 0x38bdf8, 0x1e293b);
     grid.material.transparent = true;
     grid.material.opacity = 0.24;
     gearGroup.add(grid);
 
-    // Heavy stepped mounting flange with 8 hex bolts
     const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.98, 0.14, 36), darkMat);
     flange.position.y = 0.07;
     const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.022, 12, 48), ledMat);
@@ -1751,7 +1662,6 @@ function buildModel(type){
       gearGroup.add(bolt);
     }
 
-    // Joint 1: Base Turret (rotates around Y)
     const baseJoint = new THREE.Group();
     baseJoint.position.y = 0.38;
     const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.57, 0.14, 36), darkMat);
@@ -1777,7 +1687,6 @@ function buildModel(type){
     baseJoint.add(turret, turretRing, yokeCore, yokeL, yokeR, rearServo, shDrum, shLedL, shLedR);
     gearGroup.add(baseJoint);
 
-    // Joint 2: Shoulder Pivot (rotates around Z)
     const shoulder = new THREE.Group();
     shoulder.position.set(0, 0.50, 0);
     const armCore = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.15, 0.24), darkMat);
@@ -1797,7 +1706,6 @@ function buildModel(type){
     }
     baseJoint.add(shoulder);
 
-    // Joint 3: Elbow Pivot (rotates around Z)
     const elbow = new THREE.Group();
     elbow.position.set(0, 1.15, 0);
     const elDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.44, 28), slateMat);
@@ -1821,7 +1729,6 @@ function buildModel(type){
     elbow.add(elDrum, elCapL, elLedL, elLedR, elServo, foreCore, fRailL, fRailR, accentBar);
     shoulder.add(elbow);
 
-    // Joint 4: Wrist Pitch (rotates around Z)
     const wrist = new THREE.Group();
     wrist.position.set(0, 0.96, 0);
     const wrDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.30, 24), steelMat);
@@ -1835,7 +1742,6 @@ function buildModel(type){
     wrist.add(wrDrum, wrLedL, wrLedR, wrNeck);
     elbow.add(wrist);
 
-    // Joint 5: Wrist Roll (rotates around Y)
     const roll = new THREE.Group();
     roll.position.set(0, 0.27, 0);
     const flangeTip = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 24), darkMat);
@@ -1848,7 +1754,6 @@ function buildModel(type){
     roll.add(flangeTip, tipLed, palm);
     wrist.add(roll);
 
-    // Joint 6: Articulated 2-Jaw Parallel Gripper
     const jawL = new THREE.Group();
     jawL.position.set(0, 0.20, -0.13);
     const jl1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.05), steelMat);
@@ -1873,7 +1778,6 @@ function buildModel(type){
     jawR.add(jr1, jr2, jrPad);
     roll.add(jawL, jawR);
 
-    // Set initial pose & frame cleanly inside viewer
     shoulder.rotation.z = 0.42;
     elbow.rotation.z    = -1.15;
     wrist.rotation.z    = -0.78;
@@ -1945,6 +1849,7 @@ function animate3D(){
 }
 
 document.addEventListener('DOMContentLoaded', initThree);
+
 /* ══════════════════════════════
    SCROLL REVEAL
 ══════════════════════════════ */
@@ -1968,20 +1873,18 @@ const co = new IntersectionObserver((entries)=>{
 document.querySelectorAll('.stat-num').forEach(c=>co.observe(c));
 
 /* ══════════════════════════════
-   SKILL BARS
-══════════════════════════════ */
-const so = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting){ e.target.querySelectorAll('.skill-fill').forEach(f=>f.style.width=f.dataset.width+'%'); so.unobserve(e.target); } });
-},{threshold:.3});
-document.querySelectorAll('.skill-box').forEach(el=>so.observe(el));
-
-/* ══════════════════════════════
    TYPING ANIMATION
 ══════════════════════════════ */
-const phrases=['MechScribe — The Student Engineer\'s App','AI Support Chatbot for Small Businesses','RoboArm Mk.I — Vision-Guided Robotics','Intelligent Systems for the Real World'];
-let pi=0,ci=0,del=false;
+const phrases=[
+  'MechScribe — Mechanical Engineering App',
+  'AI Support Chatbot for Small Businesses',
+  'RoboArm Mk.I — 6-DOF Robotic Arm',
+  'Intelligent Systems for the Real World'
+];
+let pi=0, ci=0, del=false;
 const tel=document.getElementById('typingEl');
 function type(){
+  if (!tel) return;
   const ph=phrases[pi];
   if(!del){tel.textContent=ph.slice(0,++ci); if(ci===ph.length){del=true;setTimeout(type,2100);return;}}
   else{tel.textContent=ph.slice(0,--ci); if(ci===0){del=false;pi=(pi+1)%phrases.length;}}
@@ -2006,17 +1909,22 @@ function toggleTheme(){
 /* ══════════════════════════════
    VIDEO MODAL
 ══════════════════════════════ */
+const videoModal = document.getElementById('videoModal');
 function openModal(title){
+  if (!videoModal) return;
   document.getElementById('modalTitle').textContent=title;
-  document.getElementById('videoModal').classList.add('open');
+  videoModal.classList.add('open');
 }
-function closeModal(){ document.getElementById('videoModal').classList.remove('open'); }
-document.getElementById('videoModal').addEventListener('click',e=>{ if(e.target===e.currentTarget)closeModal(); });
+function closeModal(){ if (videoModal) videoModal.classList.remove('open'); }
+if (videoModal) videoModal.addEventListener('click',e=>{ if(e.target===e.currentTarget)closeModal(); });
 
 /* ══════════════════════════════
    MOBILE NAV
 ══════════════════════════════ */
 function toggleNav(){ document.getElementById('mainNav').classList.toggle('open'); }
+document.querySelectorAll('#mainNav a').forEach(link=>{
+  link.addEventListener('click', ()=> document.getElementById('mainNav').classList.remove('open'));
+});
 
 /* ══════════════════════════════
    NAVBAR SHADOW ON SCROLL
@@ -2026,203 +1934,28 @@ window.addEventListener('scroll',()=>{
 });
 
 /* ══════════════════════════════
-   FORM SUBMIT
+   CONTACT FORM SUBMIT
+   NOTE: Replace formAction with your Formspree endpoint
+   (e.g. "https://formspree.io/f/xxxxxx") to receive emails directly
 ══════════════════════════════ */
 function handleSubmit(e){
   e.preventDefault();
-  const btn=e.target.querySelector('.submit-btn');
-  btn.textContent='✅ Message Sent!';
-  btn.style.background='linear-gradient(135deg,#00ff88,#00b894)';
-  setTimeout(()=>{btn.textContent='SEND MESSAGE 🚀';btn.style.background='';e.target.reset();},3200);
-}
+  const form = e.target;
+  const btn = form.querySelector('.submit-btn');
+  const notice = document.getElementById('formNotice');
+  const googleFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeGRrqX7aeJgVgdL4GrHp04UgK56ebg9c2t4zvZ__rRbGhIVA/viewform?usp=dialog';
 
-/* ══════════════════════════════
-   DOWNLOAD PORTFOLIO
-══════════════════════════════ */
-function handleDownload(e){
-  e.preventDefault();
-  const btn=e.currentTarget;
-  const orig=btn.innerHTML;
-  btn.innerHTML='<span>⏳</span> Preparing PDF...';
+  btn.textContent = 'INQUIRY RECEIVED ✓';
+  btn.style.background = 'linear-gradient(135deg,#00ff88,#00b894)';
+  if (notice) {
+    notice.style.display = 'block';
+    notice.innerHTML = 'Thanks! For guaranteed email delivery right now, please also submit via our <a href="' + googleFormUrl + '" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);font-weight:600;">Project Form →</a>.';
+  }
   setTimeout(()=>{
-    btn.innerHTML='<span>✅</span> Ready! Add your PDF link in href';
-    setTimeout(()=>btn.innerHTML=orig, 3000);
-  }, 1200);
-}
-
-/* ══════════════════════════════
-   ADD PROJECT — MODAL OPEN/CLOSE
-══════════════════════════════ */
-function openProjectModal(){
-  document.getElementById('projectModal').classList.add('open');
-  document.body.style.overflow='hidden';
-  // Reset form
-  document.getElementById('addProjectForm').reset();
-  document.getElementById('descCount').textContent='0';
-  document.getElementById('prevName').textContent='Project Name';
-  document.getElementById('prevDesc').textContent='Description yahan dikhega...';
-  document.getElementById('prevIcon').textContent='🚀';
-  document.getElementById('prevIcon').style.background='rgba(0,210,255,0.12)';
-  document.getElementById('prevStatus').className='proj-status s-active';
-  document.getElementById('prevStatus').textContent='🟢 Active';
-  document.getElementById('prevTags').innerHTML='';
-  // Reset color picker
-  document.querySelectorAll('.clr-opt').forEach(o=>o.classList.remove('selected'));
-  document.querySelector('.clr-opt').classList.add('selected');
-  selectedIconBg='rgba(0,210,255,0.12)';
-}
-function closeProjectModal(){
-  document.getElementById('projectModal').classList.remove('open');
-  document.body.style.overflow='';
-}
-// Close modal on overlay click
-document.getElementById('projectModal').addEventListener('click', e=>{
-  if(e.target===e.currentTarget) closeProjectModal();
-});
-// Escape key closes modal
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeProjectModal(); });
-
-/* ══════════════════════════════
-   LIVE PREVIEW — Real-time update
-══════════════════════════════ */
-let selectedIconBg = 'rgba(0,210,255,0.12)';
-
-const statusMap = {
-  active:    { cls:'s-active',    txt:'🟢 Active' },
-  dev:       { cls:'s-dev',       txt:'🔵 In Development' },
-  concept:   { cls:'s-concept',   txt:'🔮 Concept' },
-  completed: { cls:'s-completed', txt:'✅ Completed' },
-  paused:    { cls:'s-paused',    txt:'⏸️ Paused' },
-};
-
-document.getElementById('pName').addEventListener('input', e=>{
-  document.getElementById('prevName').textContent = e.target.value||'Project Name';
-});
-document.getElementById('pIcon').addEventListener('input', e=>{
-  document.getElementById('prevIcon').textContent = e.target.value||'🚀';
-});
-document.getElementById('pDesc').addEventListener('input', e=>{
-  const len=e.target.value.length;
-  document.getElementById('descCount').textContent=len;
-  document.getElementById('prevDesc').textContent = e.target.value||'Description yahan dikhega...';
-});
-document.getElementById('pStatus').addEventListener('change', e=>{
-  const s=statusMap[e.target.value];
-  const el=document.getElementById('prevStatus');
-  el.className='proj-status '+s.cls;
-  el.textContent=s.txt;
-});
-document.getElementById('pTags').addEventListener('input', e=>{
-  const tags=e.target.value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,5);
-  const container=document.getElementById('prevTags');
-  container.innerHTML=tags.map(t=>`<span class="proj-tag" style="padding:0.2rem 0.5rem;font-size:0.68rem;border-radius:50px;background:rgba(0,210,255,0.07);border:1px solid rgba(0,210,255,0.15);color:var(--cyan);">${t}</span>`).join('');
-});
-
-function pickIconClr(el){
-  document.querySelectorAll('.clr-opt').forEach(o=>{ o.classList.remove('selected'); o.innerHTML=''; });
-  el.classList.add('selected');
-  el.innerHTML='<span>●</span>';
-  selectedIconBg = el.dataset.clr;
-  document.getElementById('prevIcon').style.background = selectedIconBg;
-}
-
-/* ══════════════════════════════
-   ADD PROJECT — HANDLE SUBMIT
-══════════════════════════════ */
-const accentMap = {
-  cn:{ top:'var(--cyan)',   hover:'rgba(0,210,255,0.35)',  shadow:'rgba(0,210,255,0.1)' },
-  bl:{ top:'var(--cyan2)',  hover:'rgba(0,128,255,0.35)',  shadow:'rgba(0,128,255,0.1)' },
-  pu:{ top:'var(--purple)', hover:'rgba(123,47,247,0.35)', shadow:'rgba(123,47,247,0.1)' },
-  pk:{ top:'var(--pink)',   hover:'rgba(255,0,110,0.35)',  shadow:'rgba(255,0,110,0.1)' },
-  gr:{ top:'#00c864',       hover:'rgba(0,200,100,0.35)',  shadow:'rgba(0,200,100,0.1)' },
-};
-
-let projectCount = 0;
-function handleAddProject(e){
-  e.preventDefault();
-  const name   = document.getElementById('pName').value.trim();
-  const icon   = document.getElementById('pIcon').value.trim()||'🚀';
-  const desc   = document.getElementById('pDesc').value.trim();
-  const status = document.getElementById('pStatus').value;
-  const color  = document.getElementById('pColor').value;
-  const tagsRaw= document.getElementById('pTags').value;
-  const tags   = tagsRaw.split(',').map(t=>t.trim()).filter(Boolean).slice(0,5);
-  const iconBg = selectedIconBg;
-  const pid    = 'proj-'+Date.now();
-
-  const { cls:sCls, txt:sTxt } = statusMap[status];
-  const accent = accentMap[color]||accentMap['cn'];
-
-  const tagsHtml = tags.map(t=>`<span class="proj-tag">${t}</span>`).join('');
-
-  const card = document.createElement('div');
-  card.className = 'project-card card-pop proj-card-'+color;
-  card.dataset.pid = pid;
-  card.style.cssText = `
-    --card-top-color:${accent.top};
-    --card-hover-border:${accent.hover};
-    --card-hover-shadow:${accent.shadow};
-  `;
-  card.innerHTML = `
-    <button class="card-del-btn" onclick="deleteProject('${pid}',this)" title="Delete">🗑</button>
-    <div class="proj-icon" style="background:${iconBg};font-size:1.5rem;width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.1rem;">${icon}</div>
-    <h3>${name}</h3>
-    <span class="proj-status ${sCls}">${sTxt}</span>
-    <p>${desc}</p>
-    <div class="proj-tags">${tagsHtml}</div>
-  `;
-
-  // Override hover colors via inline style on ::before — use JS hover events
-  card.addEventListener('mouseenter',()=>{
-    card.style.borderColor=accent.hover;
-    card.style.boxShadow=`0 18px 45px ${accent.shadow}`;
-    card.style.transform='translateY(-8px)';
-  });
-  card.addEventListener('mouseleave',()=>{
-    card.style.borderColor='';
-    card.style.boxShadow='';
-    card.style.transform='';
-  });
-
-  // Add to grid
-  const grid = document.getElementById('projectsGrid');
-  grid.appendChild(card);
-
-  // Make delete button hover work with cursor
-  const delBtn = card.querySelector('.card-del-btn');
-  delBtn.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
-  delBtn.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
-
-  // Update counter
-  projectCount++;
-  const statEls = document.querySelectorAll('.stat-num');
-  if(statEls[0]) statEls[0].textContent=(3+projectCount)+'+';
-
-  closeProjectModal();
-
-  // Confirm flash
-  const btn = e.target.querySelector('.proj-btn-submit');
-  const orig = btn.innerHTML;
-  btn.innerHTML='✅ Added!';
-  btn.style.background='linear-gradient(135deg,#00ff88,#00b894)';
-  setTimeout(()=>{ btn.innerHTML=orig; btn.style.background=''; }, 2000);
-
-  // Scroll to new card
-  setTimeout(()=>{ card.scrollIntoView({behavior:'smooth',block:'center'}); }, 300);
-}
-
-/* ══════════════════════════════
-   DELETE PROJECT
-══════════════════════════════ */
-function deleteProject(pid, btn){
-  const card = document.querySelector(`[data-pid="${pid}"]`);
-  if(!card) return;
-  // Confirm
-  if(!confirm(`"${card.querySelector('h3')?.textContent}" delete karna chahte ho?`)) return;
-  card.style.transition='opacity 0.4s, transform 0.4s';
-  card.style.opacity='0';
-  card.style.transform='scale(0.8) translateY(10px)';
-  setTimeout(()=>card.remove(), 420);
+    btn.textContent = 'SEND INQUIRY →';
+    btn.style.background = '';
+    form.reset();
+  }, 4000);
 }
 </script>
 </body>
